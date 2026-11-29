@@ -133,6 +133,7 @@ export const ProjectRepository = {
       ownerId: string;
       industryId: string | null;
       projectTemplateId: string | null;
+      kind: string;
     },
     orm: OrmClient = db.orm,
   ) {
@@ -150,6 +151,7 @@ export const ProjectRepository = {
         data.projectTemplateId === null
           ? null
           : varchar<26>(data.projectTemplateId),
+      kind: varchar<20>(data.kind),
     });
   },
 
@@ -159,6 +161,7 @@ export const ProjectRepository = {
       name?: string | undefined;
       description?: string | undefined;
       deadline?: string | undefined;
+      kind?: string | undefined;
     },
     orm: OrmClient = db.orm,
   ) {
@@ -166,6 +169,7 @@ export const ProjectRepository = {
       name?: Varchar<150>;
       description?: string | null;
       deadline?: TimestamptzString | null;
+      kind?: Varchar<20>;
     } = {};
     if (data.name !== undefined) {
       updateData.name = varchar<150>(data.name);
@@ -175,6 +179,9 @@ export const ProjectRepository = {
     }
     if (data.deadline !== undefined) {
       updateData.deadline = timestamptz(data.deadline);
+    }
+    if (data.kind !== undefined) {
+      updateData.kind = varchar<20>(data.kind);
     }
     return orm.public.Projects.where((p) =>
       p.id.eq(varchar<26>(id)),

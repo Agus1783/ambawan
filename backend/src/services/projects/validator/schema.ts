@@ -28,6 +28,11 @@ export const CreateProjectSchema = z.object({
   apply_task_template: z
     .boolean({ error: 'apply_task_template harus true/false' })
     .optional(),
+  kind: z
+    .enum(['INDIVIDUAL', 'TEAM'], {
+      error: 'kind harus INDIVIDUAL atau TEAM',
+    })
+    .optional(),
 });
 
 export const UpdateProjectSchema = z
@@ -42,6 +47,11 @@ export const UpdateProjectSchema = z
       .max(2000, 'Deskripsi maksimal 2000 karakter')
       .optional(),
     deadline: isoDatetime.optional(),
+    kind: z
+      .enum(['INDIVIDUAL', 'TEAM'], {
+        error: 'kind harus INDIVIDUAL atau TEAM',
+      })
+      .optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Minimal satu field harus diisi',
