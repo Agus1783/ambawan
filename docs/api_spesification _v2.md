@@ -1,6 +1,6 @@
 # API Specification — Task Management System
 
-**Version:** 2.1.0
+**Version:** 2.2.0
 **Base Path:** `/api/v1`
 **Authentication:** JWT Bearer Token
 **Content-Type:** `application/json`
@@ -30,6 +30,8 @@ API menggunakan REST architecture dengan format JSON.
 Semua data (divisi, project, task, lampiran, riwayat, komentar) terisolasi per workspace. Setiap request ke resource dalam workspace mensyaratkan pemanggil merupakan anggota workspace tersebut. Pengguna yang bukan anggota sebuah workspace tidak dapat melihat data workspace itu.
 
 **Catatan v2.1.0 (30 November 2026):** alur produk v1.2 — Daftar Tugas berada di dalam tiap proyek (bukan daftar global), divisi/anggota/undangan/role dikelola di Tim Proyek (menu di dalam proyek) dengan menu Organisasi level workspace dinonaktifkan untuk sementara, dan Rekomendasi Template saat buat proyek memakai template dari database (bukan AI). **Tidak ada endpoint baru, endpoint yang dihapus, atau perubahan skema** pada versi ini; perubahan hanya pada cara UI memakai endpoint yang sudah ada (lihat §13.2, §13.17, §14.1, §22).
+
+**Catatan v2.2.0 (30 November 2026):** tambah kolom `kind` di tabel `projects` (`INDIVIDUAL` | `TEAM`, default `INDIVIDUAL`) untuk membedakan Project Individu dan Project Team (keputusan alur v1.2). Tidak ada endpoint baru atau yang dihapus; `kind` dikirim pada `POST /projects` dan dapat diubah lewat `PUT /projects/:id` (lihat §13.2, §13.4). Di UI, `kind = TEAM` menampilkan tab Tim Proyek dan bagian delegasi di Detail Tugas; `kind = INDIVIDUAL` menyembunyikan keduanya.
 
 ---
 
@@ -1954,7 +1956,8 @@ Project dapat dibuat oleh Owner workspace atau Manager yang diundang ke workspac
   "deadline": "2026-10-30T23:59:59Z",
   "industry_id": "ind_software",
   "project_template_id": "ptpl_absensi",
-  "apply_task_template": true
+  "apply_task_template": true,
+  "kind": "TEAM"
 }
 ```
 
@@ -1962,6 +1965,7 @@ Project dapat dibuat oleh Owner workspace atau Manager yang diundang ke workspac
 * `industry_id` bersifat opsional; bila tidak diisi, dipakai bidang usaha workspace.
 * `project_template_id` bersifat opsional; diisi bila project dibuat dari saran proyek atau template (§9.3).
 * `apply_task_template` bersifat opsional. Bila `project_template_id` diisi dan `apply_task_template` tidak diisi, nilai default adalah `true` — tugas-tugas dari template dibuat otomatis di dalam project. Bila `false`, project dibuat kosong tanpa tugas template. Bila `project_template_id` tidak diisi, `apply_task_template` diabaikan.
+* `kind` bersifat opsional, nilai `INDIVIDUAL` atau `TEAM`; bila tidak diisi, default `INDIVIDUAL`. `INDIVIDUAL` = Project Individu (hanya daftar tugas, tanpa tim); `TEAM` = Project Team (punya Tim Proyek: divisi, anggota, undangan, dan delegasi tugas). Jenis ini dipilih saat buat proyek dan dapat diubah belakangan lewat `PUT /projects/:id` (§13.4).
 * Di UI, saklar **Rekomendasi Template** pada form buat proyek memetakan ke field ini: ON → kirim `project_template_id` (template yang dipilih, dari saran proyek sesuai bidang atau daftar template workspace) dengan `apply_task_template: true`, sehingga proyek langsung terisi daftar tugas template; OFF → proyek dibuat kosong (tanpa `project_template_id`, atau `apply_task_template: false`).
 * Tugas-tugas yang dibuat dari template adalah tugas biasa (status awal BACKLOG, termasuk subtugas bila template memilikinya) — dapat diedit atau dihapus seperti tugas lain setelah proyek dibuat. Pembuatan proyek dan tugas-tugas template terjadi dalam satu transaksi.
 
@@ -1980,6 +1984,7 @@ Project dapat dibuat oleh Owner workspace atau Manager yang diundang ke workspac
     "owner_id": "usr_01ABC",
     "industry_id": "ind_software",
     "project_template_id": "ptpl_absensi",
+    "kind": "TEAM",
     "createdTasks": 5
   }
 }
@@ -2050,9 +2055,12 @@ Project dapat dibuat oleh Owner workspace atau Manager yang diundang ke workspac
 {
   "name": "Sistem Absensi Mahasiswa",
   "description": "Updated description",
-  "deadline": "2026-11-15T23:59:59Z"
+  "deadline": "2026-11-15T23:59:59Z",
+  "kind": "TEAM"
 }
 ```
+
+Semua field bersifat opsional, tetapi minimal satu field harus diisi. `kind` dapat diubah setelah proyek dibuat (mis. `INDIVIDUAL` → `TEAM` saat pemilik memutuskan membentuk tim).
 
 **Response `200`:**
 
@@ -2066,7 +2074,8 @@ Project dapat dibuat oleh Owner workspace atau Manager yang diundang ke workspac
     "name": "Sistem Absensi Mahasiswa",
     "description": "Updated description",
     "deadline": "2026-11-15T23:59:59Z",
-    "owner_id": "usr_01ABC"
+    "owner_id": "usr_01ABC",
+    "kind": "TEAM"
   }
 }
 ```
