@@ -243,6 +243,14 @@ export interface WorkspaceMember {
   role: WorkspaceRole;
 }
 
+/** Anggota proyek (GET /projects/:id/members, spec v2 §13.7): owner proyek + baris project_members, owner di urutan pertama. Bentuknya sama dengan WorkspaceMember. */
+export interface ProjectMember {
+  id: string;
+  name: string;
+  email: string;
+  role: WorkspaceRole;
+}
+
 /** Role workspace lengkap (GET /workspaces/:id/roles): sistem + kustom. */
 export interface WorkspaceRoleDetail {
   id: string;
@@ -672,12 +680,17 @@ async function createProject(input: {
   description?: string;
   deadline?: string;
   project_template_id?: string;
+  apply_task_template?: boolean;
 }): Promise<CreatedProject> {
   return post<CreatedProject>('/projects', input);
 }
 
 async function getProject(id: string): Promise<ProjectDetail> {
   return get<ProjectDetail>(`/projects/${id}`);
+}
+
+async function listProjectMembers(projectId: string): Promise<ProjectMember[]> {
+  return get<ProjectMember[]>(`/projects/${projectId}/members`);
 }
 
 async function deleteProject(id: string): Promise<void> {
@@ -702,10 +715,11 @@ async function getTemplateTasksPreview(
 
 async function listTasks(
   workspaceId: string,
-  filters?: { assigneeId?: string; status?: string },
+  filters?: { assigneeId?: string; status?: string; projectId?: string },
 ): Promise<ApiTask[]> {
   // Limit 100 = maksimal backend; pagination belum dipakai halaman ini.
-  // Filter opsional: assignee_id dipakai MyTasksPage, status bila perlu.
+  // Filter opsional: assignee_id dipakai MyTasksPage, status bila perlu,
+  // project_id dipakai Daftar Tugas per proyek (v1.2).
   const query = new URLSearchParams({
     workspace_id: workspaceId,
     limit: '100',
@@ -715,6 +729,9 @@ async function listTasks(
   }
   if (filters?.status) {
     query.set('status', filters.status);
+  }
+  if (filters?.projectId) {
+    query.set('project_id', filters.projectId);
   }
   return get<ApiTask[]>(`/tasks?${query.toString()}`);
 }
@@ -1044,6 +1061,7 @@ const api = {
   listProjects,
   createProject,
   getProject,
+  listProjectMembers,
   deleteProject,
   listProjectTemplates,
   getTemplateTasksPreview,
