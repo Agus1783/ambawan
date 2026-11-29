@@ -5,12 +5,12 @@
 | | |
 | --- | --- |
 | Produk | AmbaDo — Platform Manajemen Proyek & Tugas |
-| Versi dokumen | 1.1 — Draft (diperbarui 13 Nov 2026: tambah role kustom) |
-| Tanggal | 12 November 2026 (diperbarui 13 November 2026) |
+| Versi dokumen | 1.2 — Draft (diperbarui 30 Nov 2026: daftar tugas per proyek, Tim Proyek, rekomendasi template dari database) |
+| Tanggal | 12 November 2026 (diperbarui 30 November 2026) |
 | Pemilik produk | Agus (QA, DevOps & Integration) |
 | Tim | Raihan (Backend & Database), Andra (Frontend & UI/UX) |
-| Status | Draft — 6 pertanyaan §13 sudah diputuskan (13 Nov 2026); siap revisi dokumentasi |
-| Dokumen acuan | `README.md`, `docs/api_spesification.md`, `docs/database_schema.sql` (master, per 12 Nov 2026) |
+| Status | Draft — 6 pertanyaan §13 sudah diputuskan (13 Nov 2026); alur v1.2 diputuskan 30 Nov 2026 (lihat §14) |
+| Dokumen acuan | `README.md`, `docs/api_spesification _v2.md`, `docs/database_schema.sql` (master, per 30 Nov 2026) |
 | Referensi produk | monday.com (model workspace multi-tenant) |
 
 ---
@@ -20,6 +20,8 @@
 AmbaDo adalah platform web manajemen proyek dan tugas. Visi produk ini: **aplikasi global ala monday.com** — siapa pun di perusahaan atau organisasi mana pun dapat mendaftar, membuat workspace-nya sendiri, dan mengelola proyek beserta timnya. Dokumentasi saat ini merancang AmbaDo sebagai aplikasi **satu instansi** (single-tenant): satu organisasi, satu daftar divisi global, dan satu role global per pengguna. PRD ini mendefinisikan perubahan yang diperlukan agar AmbaDo menjadi multi-tenant dengan workspace sebagai batas kepemilikan data.
 
 Satu kalimat visi: *satu akun, satu workspace milik sendiri; boleh bergabung ke workspace lain hanya lewat undangan.*
+
+Perubahan alur v1.2 (30 November 2026): **Daftar Tugas tidak lagi menjadi halaman global** — daftar tugas berada di dalam tiap proyek, dan saat membuat tugas pengguna tidak lagi memilih proyek (tugas langsung menjadi anak dari proyek yang sedang dibuka). **Menu Organisasi level workspace dinonaktifkan untuk sementara** — divisi, anggota, undangan, dan role dikelola di dalam tiap proyek sebagai **Tim Proyek**; workspace untuk sementara dipegang satu pengguna (Owner) saja. **Rekomendasi template tugas disediakan dari database** (bukan model AI): saat membuat proyek dengan saklar Rekomendasi Template ON, proyek langsung terisi daftar tugas dari template tersebut; tugas rekomendasi tetap dapat diedit atau dihapus.
 
 ---
 
@@ -41,10 +43,12 @@ Yang **sudah sesuai** dan dipertahankan: subtugas (`parent_task_id`, §12 dan §
 
 1. Pengguna mana pun dapat mendaftar (email + password atau Google) dan langsung membuat workspace serta proyeknya sendiri.
 2. Pembuat proyek otomatis menjadi Owner proyek tersebut.
-3. Setiap workspace memiliki bidang usaha, dan AmbaDo memberi saran proyek + template tugas berdasarkan bidang tersebut.
+3. Setiap workspace memiliki bidang usaha, dan AmbaDo memberi saran proyek + template tugas berdasarkan bidang tersebut. Template tugas disediakan dari database (bukan model AI): saat membuat proyek dengan Rekomendasi Template ON, proyek langsung terisi daftar tugas dari template tersebut; tugas rekomendasi dapat diedit atau dihapus.
 4. Owner dapat mengundang Manager / Ketua Divisi ke proyek; Ketua Divisi dapat mengundang Anggota.
 5. Satu akun hanya boleh memiliki satu workspace yang dibuat sendiri, tetapi boleh menjadi anggota banyak workspace lain melalui undangan.
 6. Semua data (divisi, proyek, tugas) terisolasi per workspace.
+7. Daftar tugas dikelola di dalam tiap proyek (bukan daftar global); saat membuat tugas, proyek sudah ditentukan oleh proyek yang sedang dibuka. Halaman "Tugas Saya" tetap ada sebagai ringkasan tugas yang sedang dikerjakan pengguna, lintas proyek.
+8. Divisi, anggota, undangan, dan role dikelola di level Tim Proyek (menu di dalam tiap proyek); menu Organisasi level workspace dinonaktifkan untuk sementara — workspace dipegang satu pengguna dulu.
 
 ### 3.2 Non-Tujuan (di luar MVP ini)
 
@@ -76,10 +80,10 @@ Catatan penting: **role tidak lagi global.** Pengguna yang sama dapat menjadi Ow
 2. **Register** dengan nama, email, password — atau **langsung dengan akun Google** (OAuth 2.0). Login memakai cara yang sama.
 3. **Buat workspace** (untuk pengguna baru): isi nama perusahaan/organisasi, lalu **pilih bidang usaha** (contoh: Software House, Pendidikan, Kesehatan, Retail, Manufaktur, Jasa, Lainnya).
 4. **Buat proyek baru.** AmbaDo menampilkan **saran proyek sesuai bidang** — contoh: bidang Software House → "Aplikasi Absensi Siswa", "Sistem Informasi Akademik", "Aplikasi Kasir". Pengguna boleh memakai saran atau menulis nama proyek sendiri.
-5. **Template tugas (opsional).** Setelah proyek dibuat, AmbaDo menawarkan **template tugas** sesuai proyek yang dipilih (contoh untuk Aplikasi Absensi Siswa: analisis kebutuhan, desain UI, endpoint login, modul absensi, pengujian). Pengguna memilih memakai template atau tidak; tugas dari template dapat diedit atau dihapus setelah dibuat.
-6. **Daftar tugas.** Setiap tugas dapat memiliki **subtugas**; setiap tugas dan subtugas memiliki status: To Do (Backlog), Assigned, In Progress, In Review, Completed, Blocked, Cancelled — plus prioritas (P1–P3) dan deadline.
-7. **Owner mengundang Manager / Ketua Divisi** ke proyek (lewat email). Undangan berlaku sampai diterima atau kedaluwarsa; penerima yang belum punya akun diminta mendaftar dulu, lalu otomatis bergabung ke proyek.
-8. **Ketua Divisi mengundang Anggota** ke divisinya dalam proyek tersebut, lalu memecah tugas menjadi subtugas dan mendelegasikannya.
+5. **Template tugas (dari database, bukan AI).** Saat membuat proyek, AmbaDo menampilkan saklar **Rekomendasi Template**. Bila ON, proyek yang baru dibuat langsung terisi **daftar tugas dari template** sesuai proyek yang dipilih (contoh untuk Aplikasi Absensi Siswa: analisis kebutuhan, desain UI, endpoint login, modul absensi, pengujian). Bila OFF, proyek dibuat kosong. Tugas hasil template adalah tugas biasa — dapat diedit atau dihapus setelah dibuat.
+6. **Daftar tugas di dalam proyek.** Setiap proyek memiliki daftar tugasnya sendiri; pengguna membuka proyek, lalu melihat dan menambah tugas di sana — form tambah tugas tidak lagi meminta memilih proyek. Setiap tugas dapat memiliki **subtugas**; setiap tugas dan subtugas memiliki status: To Do (Backlog), Assigned, In Progress, In Review, Completed, Blocked, Cancelled — plus prioritas (P1–P3) dan deadline. Halaman **Tugas Saya** tetap ada sebagai ringkasan semua tugas yang sedang dikerjakan pengguna, lintas proyek.
+7. **Owner mengundang Manager / Ketua Divisi** ke proyek (lewat email, dari menu **Tim Proyek** di dalam proyek). Undangan berlaku sampai diterima atau kedaluwarsa; penerima yang belum punya akun diminta mendaftar dulu, lalu otomatis bergabung ke proyek.
+8. **Ketua Divisi mengundang Anggota** ke divisinya dalam proyek tersebut (lewat Tim Proyek), lalu memecah tugas menjadi subtugas dan mendelegasikannya. Divisi, anggota, undangan, dan role dikelola di Tim Proyek — menu Organisasi level workspace dinonaktifkan untuk sementara; workspace dipegang satu pengguna dulu.
 9. **Anggota mengerjakan tugas**: mengubah status, mengunggah lampiran, berkomentar; progres terpantau di dashboard per proyek dan per workspace.
 
 ---
@@ -96,31 +100,34 @@ Keterangan status: **Ada** = sudah ada di dokumentasi saat ini; **Ubah** = ada t
 | FR-04 | Pembuatan workspace: nama perusahaan/organisasi + pilihan bidang usaha (bidang dari sistem; Owner boleh menambah bidang sendiri) | Must | Baru |
 | FR-05 | Pembuat workspace otomatis menjadi Owner workspace tersebut | Must | Baru |
 | FR-06 | Saran proyek berdasarkan bidang usaha saat membuat proyek; pengguna boleh mengabaikan saran | Must | Baru |
-| FR-07 | Template tugas per jenis proyek; pengguna memilih memakai atau tidak saat proyek dibuat; tugas hasil template dapat diedit/dihapus | Must | Baru |
+| FR-07 | Template tugas per jenis proyek **dari database** (bukan model AI); saat membuat proyek dengan Rekomendasi Template ON, proyek langsung terisi tugas-tugas template; tugas hasil template dapat diedit/dihapus | Must | Baru |
 | FR-08 | Pembuat proyek otomatis menjadi Owner proyek tersebut | Must | Baru |
 | FR-09 | Proyek dapat dibuat oleh Owner workspace atau pengguna yang diundang sebagai Manager (bukan hanya role global MANAGER) | Must | Ubah |
 | FR-10 | Tugas dan subtugas (1 tingkat atau lebih) dengan status To Do / Assigned / In Progress / In Review / Completed / Blocked / Cancelled, prioritas, dan deadline | Must | Ada |
-| FR-11 | Owner dapat mengundang pengguna lain sebagai Manager atau Ketua Divisi ke proyek lewat email | Must | Baru |
-| FR-12 | Ketua Divisi dapat mengundang pengguna lain sebagai Anggota ke divisinya dalam proyek | Must | Baru |
+| FR-11 | Owner dapat mengundang pengguna lain sebagai Manager atau Ketua Divisi ke proyek lewat email (dari menu Tim Proyek di dalam proyek) | Must | Baru |
+| FR-12 | Ketua Divisi dapat mengundang pengguna lain sebagai Anggota ke divisinya dalam proyek (dari menu Tim Proyek di dalam proyek) | Must | Baru |
 | FR-13 | Undangan: token undangan, berlaku 7 hari, dapat dikirim ulang, status (pending / diterima / kedaluwarsa / ditolak); penerima tanpa akun diarahkan mendaftar lalu otomatis bergabung | Must | Baru |
 | FR-14 | Pengguna dapat menjadi anggota banyak workspace melalui undangan; daftar workspace yang diikutinya tampil di pengalih workspace (workspace switcher) | Must | Baru |
 | FR-15 | Semua data (divisi, proyek, tugas, lampiran, riwayat) terisolasi per workspace; pengguna tidak dapat melihat data workspace lain yang bukan anggotanya | Must | Baru |
-| FR-16 | Nama divisi unik **per workspace** (bukan global); struktur divisi dikelola per workspace | Must | Ubah |
+| FR-16 | Nama divisi unik **per workspace** (bukan global); divisi dikelola di level Tim Proyek (menu di dalam proyek), penyimpanan tetap per workspace; menu Organisasi level workspace dinonaktifkan untuk sementara | Must | Ubah |
 | FR-17 | Delegasi tugas berjenjang: Owner/Manager → divisi atau anggota; Ketua Divisi → anggota; dengan riwayat delegasi | Must | Ada |
 | FR-18 | Komentar pada tugas | Should | Baru |
 | FR-19 | Dashboard analitik per proyek dan per workspace (total tugas, selesai, terlambat, progres per divisi/anggota) | Must | Ada |
 | FR-20 | Pencarian, filter (status, prioritas, divisi, anggota, deadline), dan paginasi — dengan cakupan workspace aktif | Must | Ada |
 | FR-21 | Lampiran tugas (upload, lihat, hapus) dengan cloud storage | Must | Ada |
 | FR-22 | Riwayat aktivitas tugas (perubahan status, delegasi) | Must | Ada |
-| FR-23 | Pengaturan peran: Owner dapat mengubah role anggota di workspace/proyeknya dan menghapus anggota | Must | Ubah |
+| FR-23 | Pengaturan peran: Owner dapat mengubah role anggota di proyeknya (Tim Proyek) dan menghapus anggota | Must | Ubah |
 | FR-24 | Pengguna yang keluar/dihapus dari workspace kehilangan akses ke data workspace tersebut | Must | Baru |
 | FR-25 | Owner workspace dapat membuat, mengedit, dan menghapus **role kustom** beserta izinnya (izin dipilih dari katalog izin sistem); role bawaan sistem (Owner, Manager, Ketua Divisi, Anggota) tidak dapat diubah atau dihapus | Must | Baru |
+| FR-26 | Daftar Tugas berada di dalam tiap proyek; saat membuat tugas, proyek sudah ditentukan oleh proyek yang sedang dibuka (form tambah tugas tidak lagi meminta memilih proyek); Daftar Tugas global (semua proyek) dihapus | Must | Baru |
+| FR-27 | Halaman "Tugas Saya" tetap ada sebagai ringkasan semua tugas yang sedang dikerjakan pengguna, lintas proyek | Must | Baru |
+| FR-28 | Menu Organisasi level workspace dinonaktifkan untuk sementara; workspace dipegang satu pengguna (Owner) dulu; divisi, anggota, undangan, dan role dikelola di Tim Proyek | Must | Baru |
 
 ---
 
 ## 7. Peran dan Izin (Model Baru)
 
-Peran melekat pada **keanggotaan** (workspace atau proyek), bukan pada pengguna secara global. Peran disimpan sebagai baris di `workspace_roles`: 4 role bawaan sistem (Owner, Manager, Ketua Divisi, Anggota) yang berlaku untuk semua workspace, ditambah role kustom yang dibuat Owner per workspace. Izin tiap role disimpan di `role_permissions` dan dipilih dari katalog izin sistem (24 izin, lihat §8.1). Mengubah role anggota (mis. Member diangkat menjadi Ketua Divisi) adalah perubahan data biasa; membuat jenis role baru tidak butuh perubahan skema — cukup menambah baris role + izinnya. Peran `ADMIN` global dihapus; pengelolaan sistem (bila diperlukan) menjadi peran internal terpisah di luar produk.
+Peran melekat pada **keanggotaan** (workspace atau proyek), bukan pada pengguna secara global. Peran disimpan sebagai baris di `workspace_roles`: 4 role bawaan sistem (Owner, Manager, Ketua Divisi, Anggota) yang berlaku untuk semua workspace, ditambah role kustom yang dibuat Owner per workspace. Izin tiap role disimpan di `role_permissions` dan dipilih dari katalog izin sistem (25 izin, lihat §8.1). Mengubah role anggota (mis. Member diangkat menjadi Ketua Divisi) adalah perubahan data biasa; membuat jenis role baru tidak butuh perubahan skema — cukup menambah baris role + izinnya. Peran `ADMIN` global dihapus; pengelolaan sistem (bila diperlukan) menjadi peran internal terpisah di luar produk.
 
 | Aksi | Owner (workspace/proyek) | Manager (proyek) | Ketua Divisi | Anggota |
 | --- | --- | --- | --- | --- |
@@ -133,7 +140,8 @@ Peran melekat pada **keanggotaan** (workspace atau proyek), bukan pada pengguna 
 | Membuat subtugas | ✅ | ✅ | ✅ | ❌ |
 | Mendelegasikan tugas | ✅ | ✅ | ✅* | ❌ |
 | Mengubah status tugas sendiri | ✅ | ✅ | ✅ | ✅ |
-| Mengelola divisi di workspace | ✅ | ❌ | ❌ | ❌ |
+| Mengelola divisi (di Tim Proyek) | ✅ | ❌ | ❌ | ❌ |
+| Mengelola Tim Proyek (anggota, undangan, role) | ✅ | ❌ | ✅* | ❌ |
 | Melihat dashboard workspace/proyek | ✅ | ✅ | ✅ | ✅ (proyeknya) |
 
 `*` hanya dalam kewenangan proyek/divisi yang bersangkutan.
@@ -156,8 +164,9 @@ Pembuat proyek — baik Owner workspace maupun Manager yang diundang — menjadi
 | `industries` | `id`, `name`, `description` | Daftar bidang usaha (data referensi dari sistem; Owner workspace boleh menambah bidang sendiri). |
 | `project_templates` | `id`, `industry_id`, `name`, `description` | Saran proyek per bidang usaha. Owner workspace boleh membuat/mengedit template proyek sendiri. |
 | `task_templates` | `id`, `project_template_id`, `title`, `description`, `priority`, `sort_order`, `parent_template_id` (nullable, untuk subtugas template) | Template tugas per jenis proyek. Owner workspace boleh membuat/mengedit template tugas sendiri. |
+| `task_comments` | `id`, `task_id` (→ tasks), `user_id` (→ users), `content`, `created_at`, `updated_at` | Komentar pada tugas. |
 | `workspace_roles` | `id`, `workspace_id` (NULL = role bawaan sistem), `name`, `description`, `is_system`, `created_by` | Role per workspace. Role bawaan sistem (Owner, Manager, Ketua Divisi, Anggota) tidak dapat diubah/dihapus; role kustom milik satu workspace dan dibuat/diedit/dihapus Owner-nya. Nama role unik per workspace. |
-| `role_permissions` | `id`, `role_id` (→ workspace_roles), `permission` | Izin yang dimiliki satu role, dipilih dari katalog izin sistem (24 izin: `workspace.view/update/delete`, `workspace.manage_divisions/templates/industries`, `member.invite/manage`, `project.create/update/delete/view`, `task.create/update/delete/delegate/update_status/view`, `attachment.upload/delete`, `comment.create`, `dashboard/analytics/history.view`). Satu baris = satu izin. |
+| `role_permissions` | `id`, `role_id` (→ workspace_roles), `permission` | Izin yang dimiliki satu role, dipilih dari katalog izin sistem (25 izin: `workspace.view/update/delete`, `workspace.manage_divisions/templates/industries`, `member.invite/manage/view`, `project.create/update/delete/view`, `task.create/update/delete/delegate/update_status/view`, `attachment.upload/delete`, `comment.create`, `dashboard/analytics/history.view`). Satu baris = satu izin. |
 
 ### 8.2 Perubahan tabel yang sudah ada
 
@@ -212,10 +221,21 @@ Pembuat proyek — baik Owner workspace maupun Manager yang diundang — menjadi
 | DELETE | `/workspaces/:id/roles/:roleId` | Hapus role kustom (ditolak bila masih dipakai anggota/undangan). |
 | GET | `/permissions` | Katalog izin sistem. |
 | GET | `/projects/:id/members` | Anggota proyek beserta role-nya. |
+| GET | `/workspaces/:id/project-templates` | Daftar template proyek workspace (bawaan sistem + kustom). |
+| POST | `/workspaces/:id/project-templates` | Buat template proyek kustom (Owner). |
+| GET | `/workspaces/:id/project-templates/:templateId` | Detail satu template proyek + template tugasnya. |
+| PUT | `/workspaces/:id/project-templates/:templateId` | Ubah template proyek kustom (Owner). |
+| DELETE | `/workspaces/:id/project-templates/:templateId` | Hapus template proyek kustom (Owner). |
+| GET | `/workspaces/:id/project-templates/:templateId/tasks` | Daftar template tugas milik satu template proyek. |
+| POST | `/workspaces/:id/project-templates/:templateId/tasks` | Tambah template tugas (Owner). |
+| PUT | `/workspaces/:id/project-templates/:templateId/tasks/:taskTemplateId` | Ubah template tugas (Owner). |
+| DELETE | `/workspaces/:id/project-templates/:templateId/tasks/:taskTemplateId` | Hapus template tugas (Owner). |
 | POST | `/tasks/:id/comments` | Tambah komentar pada tugas. |
 | GET | `/tasks/:id/comments` | Daftar komentar tugas. |
 
 ### 9.2 Endpoint yang berubah
+
+**Catatan alur v1.2 (30 Nov 2026): tidak ada endpoint baru atau endpoint yang dihapus untuk alur ini.** Daftar Tugas per proyek memakai `GET /tasks` dengan `project_id` proyek yang sedang dibuka; Tim Proyek memakai endpoint anggota/undangan/divisi/role yang sudah ada (lihat §14). Menu Organisasi level workspace hanya dinonaktifkan di UI — endpoint-endpointnya tetap tersedia.
 
 | Endpoint | Perubahan |
 | --- | --- |
@@ -272,6 +292,10 @@ Urutan yang disarankan (setiap tahap diverifikasi sebelum lanjut):
 7. Pengguna yang hanya anggota workspace B tidak dapat membuka data workspace A (API mengembalikan 403/404).
 8. Tugas mendukung subtugas dan seluruh status (To Do s.d. Cancelled) seperti sebelumnya.
 9. Seluruh endpoint baru/berubah terdokumentasi di `api_spesification.md` dan lolos pengujian backend + CI.
+10. Daftar Tugas hanya ada di dalam tiap proyek; form tambah tugas tidak lagi meminta memilih proyek.
+11. Rekomendasi Template ON saat membuat proyek menghasilkan proyek yang langsung terisi tugas-tugas template; tugas rekomendasi dapat diedit dan dihapus.
+12. Menu Organisasi level workspace tidak tampil; divisi, anggota, undangan, dan role dikelola lewat Tim Proyek di dalam proyek.
+13. Halaman "Tugas Saya" menampilkan semua tugas yang sedang dikerjakan pengguna, lintas proyek.
 
 ---
 
@@ -286,6 +310,18 @@ Keenam pertanyaan di bawah ini sudah diputuskan dan menjadi bagian dari PRD ini:
 5. **Boleh — baik Owner workspace maupun Manager yang diundang dapat membuat proyek.** Owner workspace mengundang seseorang sebagai Manager; Manager tersebut dapat membuat proyek di workspace itu. Pembuat proyek (Owner workspace atau Manager) menjadi Owner proyek tersebut.
 6. **Owner boleh membuat atau mengedit template sendiri.** Template proyek dan template tugas tidak hanya bawaan sistem; Owner workspace boleh membuat/mengedit template sesuai keinginannya.
 7. **Role kustom (diputuskan 13 Nov 2026).** Owner boleh membuat, mengedit, dan menghapus role kustom beserta izinnya (izin dipilih dari katalog izin sistem). Role bawaan sistem (Owner, Manager, Ketua Divisi, Anggota) tidak dapat diubah atau dihapus.
+
+---
+
+## 14. Keputusan Alur v1.2 (diputuskan 30 November 2026)
+
+Tiga keputusan alur ini mengubah §5, §6 (FR-07, FR-11, FR-12, FR-16, FR-23, FR-26–FR-28), dan §12:
+
+1. **Daftar Tugas global dihapus total; Daftar Tugas berada di dalam tiap proyek.** Pengguna membuka sebuah proyek, lalu melihat dan menambah tugas di sana. Form tambah tugas tidak lagi meminta memilih proyek — `project_id` sudah ditentukan oleh proyek yang sedang dibuka. Halaman **Tugas Saya** tetap ada sebagai ringkasan semua tugas yang sedang dikerjakan pengguna, lintas proyek.
+2. **Divisi, anggota, undangan, dan role pindah ke level Tim Proyek; Organisasi level workspace dinonaktifkan dulu.** Menu Organisasi level workspace tidak tampil untuk sementara; workspace dipegang satu pengguna (Owner) dulu. Semua pengelolaan tim — membuat divisi, mengundang anggota, mengubah role — dilakukan dari menu Tim Proyek di dalam tiap proyek. Endpoint yang dipakai Tim Proyek adalah endpoint yang sudah ada: anggota proyek (`GET /projects/:id/members`), undangan ke proyek (`POST /workspaces/:id/invitations` dengan `project_id`), divisi (`GET /divisions`, `POST /divisions`, `PUT /divisions/:id/leader`), dan role (`GET /workspaces/:id/roles`, `PUT /workspaces/:id/members/:userId/role`). Tidak ada endpoint baru dan tidak ada perubahan skema untuk keputusan ini.
+3. **Rekomendasi Template muncul saat buat proyek, dari database (belum AI).** Saklar Rekomendasi Template pada form buat proyek: bila ON, proyek yang baru dibuat langsung terisi daftar tugas dari template yang dipilih (template proyek dari database — saran proyek sesuai bidang, atau template workspace); bila OFF, proyek dibuat kosong. Tugas hasil template adalah tugas biasa dan dapat diedit atau dihapus setelah dibuat. Pemetaan ke API: ON → `POST /projects` dengan `project_template_id` dan `apply_task_template: true`; OFF → tanpa `project_template_id` (atau `apply_task_template: false`).
+
+Alur produk setelah keputusan ini: START → Register/Login → Buat Workspace → Buat Proyek (Rekomendasi Template ON/OFF) → cabang INDIVIDU? YA → Buat Tugas (rekomendasi/manual, di dalam proyek) → END; TIDAK (tim) → Buat Divisi (di Tim Proyek) → Undang Ketua Divisi → Ketua Divisi Buat Tugas → Ketua Divisi Undang Anggota ke Proyek + Delegasikan Tugas → END.
 
 ---
 
@@ -309,3 +345,5 @@ Keenam pertanyaan di bawah ini sudah diputuskan dan menjadi bagian dari PRD ini:
 | Komentar tugas | ❌ Tidak ada | 0 kemunculan "comment" di spec (fitur ini baru ada di mockup frontend) |
 
 ---
+
+*Dokumen ini disusun dari analisis `README.md`, `docs/api_spesification.md`, dan `docs/database_schema.sql` pada 12 November 2026. Keenam pertanyaan §13 diputuskan pada 13 November 2026; role kustom (§13.7, FR-25) ditambahkan pada 13 November 2026; alur v1.2 (§14, FR-26–FR-28) diputuskan pada 30 November 2026.*

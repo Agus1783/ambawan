@@ -1,6 +1,6 @@
 # API Specification — Task Management System
 
-**Version:** 2.0.0
+**Version:** 2.1.0
 **Base Path:** `/api/v1`
 **Authentication:** JWT Bearer Token
 **Content-Type:** `application/json`
@@ -28,6 +28,8 @@ Task Management System merupakan aplikasi manajemen project dan task multi-tenan
 API menggunakan REST architecture dengan format JSON.
 
 Semua data (divisi, project, task, lampiran, riwayat, komentar) terisolasi per workspace. Setiap request ke resource dalam workspace mensyaratkan pemanggil merupakan anggota workspace tersebut. Pengguna yang bukan anggota sebuah workspace tidak dapat melihat data workspace itu.
+
+**Catatan v2.1.0 (30 November 2026):** alur produk v1.2 — Daftar Tugas berada di dalam tiap proyek (bukan daftar global), divisi/anggota/undangan/role dikelola di Tim Proyek (menu di dalam proyek) dengan menu Organisasi level workspace dinonaktifkan untuk sementara, dan Rekomendasi Template saat buat proyek memakai template dari database (bukan AI). **Tidak ada endpoint baru, endpoint yang dihapus, atau perubahan skema** pada versi ini; perubahan hanya pada cara UI memakai endpoint yang sudah ada (lihat §13.2, §13.17, §14.1, §22).
 
 ---
 
@@ -1960,6 +1962,8 @@ Project dapat dibuat oleh Owner workspace atau Manager yang diundang ke workspac
 * `industry_id` bersifat opsional; bila tidak diisi, dipakai bidang usaha workspace.
 * `project_template_id` bersifat opsional; diisi bila project dibuat dari saran proyek atau template (§9.3).
 * `apply_task_template` bersifat opsional. Bila `project_template_id` diisi dan `apply_task_template` tidak diisi, nilai default adalah `true` — tugas-tugas dari template dibuat otomatis di dalam project. Bila `false`, project dibuat kosong tanpa tugas template. Bila `project_template_id` tidak diisi, `apply_task_template` diabaikan.
+* Di UI, saklar **Rekomendasi Template** pada form buat proyek memetakan ke field ini: ON → kirim `project_template_id` (template yang dipilih, dari saran proyek sesuai bidang atau daftar template workspace) dengan `apply_task_template: true`, sehingga proyek langsung terisi daftar tugas template; OFF → proyek dibuat kosong (tanpa `project_template_id`, atau `apply_task_template: false`).
+* Tugas-tugas yang dibuat dari template adalah tugas biasa (status awal BACKLOG, termasuk subtugas bila template memilikinya) — dapat diedit atau dihapus seperti tugas lain setelah proyek dibuat. Pembuatan proyek dan tugas-tugas template terjadi dalam satu transaksi.
 
 **Response `201`:**
 
@@ -2571,6 +2575,22 @@ Menghapus satu template tugas. Subtugas template di bawahnya ikut terhapus. Temp
 
 ---
 
+## 13.17 Tim Proyek
+
+**Catatan alur v2.1.0 (30 November 2026).** Tim Proyek adalah menu di dalam tiap proyek untuk mengelola tim proyek tersebut. Menu Organisasi level workspace dinonaktifkan di UI untuk sementara (workspace dipegang satu pengguna dulu); endpoint-endpoint di bawah ini tidak berubah dan tetap tersedia.
+
+Tim Proyek memakai endpoint yang sudah ada:
+
+| Kebutuhan | Endpoint |
+| --- | --- |
+| Anggota proyek beserta role-nya | `GET /projects/:id/members` (§13.7) |
+| Undang pengguna ke proyek | `POST /workspaces/:id/invitations` dengan `project_id` (§11.1) |
+| Daftar undangan (response memuat `project_id`; UI menyaring yang ditujukan ke proyek ini) | `GET /workspaces/:id/invitations` (§11.2) |
+| Divisi (lihat, buat, tetapkan ketua) | `GET /divisions`, `POST /divisions`, `PUT /divisions/:id/leader` (§12) |
+| Role workspace + ubah role anggota | `GET /workspaces/:id/roles`, `PUT /workspaces/:id/members/:userId/role` (§10.2, §8.7) |
+
+Divisi tetap disimpan per workspace (`workspace_id`); di Tim Proyek, divisi ditampilkan dalam konteks proyek untuk keperluan delegasi tugas. Role anggota proyek mengikuti role workspace-nya (lihat §2.3); tidak ada role khusus per proyek.
+
 # 14. Tasks API
 
 Task merupakan resource utama dalam sistem.
@@ -2602,6 +2622,8 @@ Backend secara otomatis melakukan filtering berdasarkan izin dan scope pemanggil
 ```
 
 `workspace_id` wajib diisi. Hanya task di workspace tersebut yang dikembalikan.
+
+Daftar Tugas di produk ditampilkan **per proyek**: UI memanggil endpoint ini dengan `project_id` proyek yang sedang dibuka. Tanpa `project_id`, endpoint mengembalikan daftar global semua proyek di workspace — tidak lagi dipakai oleh UI Daftar Tugas (dihapus, v2.1.0). Halaman **Tugas Saya** memakai endpoint ini dengan `assignee_id` pengguna saat ini (lintas proyek).
 
 ### Scope
 
@@ -2713,6 +2735,8 @@ Backend secara otomatis melakukan filtering berdasarkan izin dan scope pemanggil
 ```
 
 `workspace_id` dan `project_id` wajib diisi. `project_id` harus berada di workspace yang sama dengan `workspace_id`. Subtask dibuat dengan mengisi `parent_task_id`; parent task harus berada di project yang sama.
+
+Di UI v2.1.0, `project_id` diisi otomatis dari proyek yang sedang dibuka — form tambah tugas tidak lagi meminta pengguna memilih proyek.
 
 **Response `201`:**
 
@@ -3548,11 +3572,13 @@ Register (email + password) atau Login dengan Google
   ↓
 Buat Workspace + Pilih Bidang Usaha
   ↓
-Buat Project (dari saran proyek sesuai bidang, atau nama sendiri)
+Buat Project (dari saran proyek sesuai bidang, atau nama sendiri;
+  Rekomendasi Template ON → proyek langsung terisi tugas template)
   ↓
-Pakai Template Tugas (opsional)
+Daftar Tugas di dalam Project (buat tugas tanpa memilih proyek;
+  Tugas Saya sebagai ringkasan lintas proyek)
   ↓
-Undang Manager / Ketua Divisi
+Undang Manager / Ketua Divisi (lewat Tim Proyek)
   ↓
 Ketua Divisi Undang Anggota + Pecah Tugas menjadi Subtugas
   ↓
@@ -3572,9 +3598,9 @@ Pilih Bidang Usaha
   ↓
 Buat Project (otomatis menjadi Owner project)
   ↓
-Undang Manager / Ketua Divisi
+Undang Manager / Ketua Divisi (lewat Tim Proyek)
   ↓
-Kelola Divisi, Anggota, Role, dan Template
+Kelola Tim Proyek (divisi, anggota, undangan, role) dan Template
   ↓
 Monitor Progress
 ```
@@ -3588,7 +3614,7 @@ Dashboard
   ↓
 Create Project
   ↓
-Create Task
+Create Task (di dalam project)
   ↓
 Assign to Division / Member
   ↓
@@ -3612,7 +3638,7 @@ Membuat Subtask
   ↓
 Assign ke Member
   ↓
-Undang Anggota ke Divisi
+Undang Anggota ke Divisi (lewat Tim Proyek)
   ↓
 Monitor
   ↓
