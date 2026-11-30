@@ -403,6 +403,35 @@ describe('api proyek & template (langkah 3)', () => {
     );
   });
 
+   it('createProject dengan apply_task_template: true mengirim field tersebut', async () => {
+    const fetchMock = mockFetch(201, {
+      success: true,
+      message: 'Project berhasil dibuat',
+      data: { ...project, project_template_id: 'tpl_01', createdTasks: 3 },
+    });
+
+    const result = await api.createProject({
+      workspace_id: 'ws_01',
+      name: 'Sistem Absensi Mahasiswa',
+      project_template_id: 'tpl_01',
+      apply_task_template: true,
+    });
+
+    expect(result.createdTasks).toBe(3);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/projects',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          workspace_id: 'ws_01',
+          name: 'Sistem Absensi Mahasiswa',
+          project_template_id: 'tpl_01',
+          apply_task_template: true,
+        }),
+      }),
+    );
+  });
+
   it('getProject GET /projects/:id mengembalikan detail + tugas', async () => {
     const fetchMock = mockFetch(200, {
       success: true,
@@ -512,6 +541,38 @@ describe('api proyek & template (langkah 3)', () => {
     );
   });
 
+  it('listProjectMembers GET /projects/:id/members mengembalikan anggota proyek', async () => {
+    const fetchMock = mockFetch(200, {
+      success: true,
+      message: 'Anggota proyek berhasil diambil',
+      data: [
+        {
+          id: 'usr_01',
+          name: 'Budi Santoso',
+          email: 'budi@ambado.id',
+          role: { id: 'role_owner', name: 'OWNER', is_system: true },
+        },
+        {
+          id: 'usr_02',
+          name: 'Andi',
+          email: 'andi@example.com',
+          role: { id: 'role_manager', name: 'MANAGER', is_system: true },
+        },
+      ],
+    });
+
+     const result = await api.listProjectMembers('prj_01');
+
+    expect(result).toHaveLength(2);
+    expect(result[0]?.name).toBe('Budi Santoso');
+    expect(result[0]?.role.name).toBe('OWNER');
+    expect(result[1]?.role.name).toBe('MANAGER');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/projects/prj_01/members',
+      expect.anything(),
+    );
+  });
+
   it('pesanErrorApi PROJECT_NOT_FOUND dan TEMPLATE_NOT_FOUND', () => {
     expect(
       pesanErrorApi(new ApiError('Project tidak ditemukan', 404, 'PROJECT_NOT_FOUND')),
@@ -554,6 +615,23 @@ describe('api tugas (langkah 4)', () => {
     );
   });
 
+  it('listTasks dengan filter project_id untuk Daftar Tugas per proyek', async () => {
+    const fetchMock = mockFetch(200, {
+      success: true,
+      message: 'Data task berhasil diambil',
+      data: [apiTask],
+    });
+
+    const result = await api.listTasks('ws_01', { projectId: 'prj_01' });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.title).toBe('Membuat API Login');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/tasks?workspace_id=ws_01&limit=100&project_id=prj_01',
+      expect.anything(),
+    );
+  });
+  
   it('createTask POST /tasks mengembalikan task ringkas (201)', async () => {
     const fetchMock = mockFetch(201, {
       success: true,
