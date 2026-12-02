@@ -1,4 +1,61 @@
 -- =========================================================
+-- AmbaDo — Database Schema v2.2 (PRD v1.2, 30 Nov 2026)
+-- PostgreSQL
+--
+-- v2.2: tambah kolom `kind` di tabel projects
+--   (VARCHAR(20) NOT NULL DEFAULT 'INDIVIDUAL' + CHECK
+--   chk_project_kind IN ('INDIVIDUAL','TEAM')) — membedakan
+--   Project Individu dan Project Team (keputusan alur v1.2).
+--   Project yang sudah ada menjadi INDIVIDUAL. Untuk database
+--   yang sudah berjalan, jalankan:
+--     ALTER TABLE projects
+--       ADD COLUMN kind VARCHAR(20) NOT NULL DEFAULT 'INDIVIDUAL';
+--     ALTER TABLE projects
+--       ADD CONSTRAINT chk_project_kind
+--       CHECK (kind IN ('INDIVIDUAL', 'TEAM'));
+--
+-- Perubahan besar dari v1 (single-tenant):
+--   * Aplikasi menjadi multi-tenant ala monday.com.
+--     Workspace adalah batas kepemilikan data: semua divisi,
+--     proyek, dan tugas berada di dalam satu workspace.
+--   * Role TIDAK LAGI global. Role melekat pada keanggotaan
+--     dan disimpan sebagai baris di `workspace_roles`:
+--     4 role bawaan sistem (OWNER, MANAGER, DIVISION_LEADER,
+--     MEMBER) + role kustom yang dibuat Owner per workspace.
+--     Izin tiap role disimpan di `role_permissions` dan
+--     dipilih dari katalog izin sistem (lihat CHECK di
+--     tabel tersebut). Menambah role baru TIDAK butuh
+--     perubahan skema — cukup INSERT baris baru.
+--     Tabel `roles` v1 (global) dihapus.
+--   * ADMIN global dihapus sepenuhnya (keputusan §13.1).
+--     Pengguna tidak lagi dibuat oleh admin; anggota bergabung
+--     lewat undangan (tabel `invitations`).
+--   * Login Google: `users.password` menjadi nullable,
+--     tambah `google_id` + `auth_provider`.
+--   * Bidang usaha (`industries`), saran proyek
+--     (`project_templates`), dan template tugas
+--     (`task_templates`).
+--   * Satu akun hanya boleh MEMILIKI satu workspace
+--     (UNIQUE pada workspaces.owner_id), tetapi boleh menjadi
+--     anggota banyak workspace lain lewat undangan.
+--   * Nama workspace BOLEH sama antar pengguna (keputusan §13.3).
+--   * Nama divisi unik PER WORKSPACE, bukan global.
+--   * Pembuat proyek otomatis menjadi Owner proyek
+--     (projects.owner_id); Owner workspace maupun Manager yang
+--     diundang dapat membuat proyek (keputusan §13.5).
+--   * Undangan berlaku 7 hari dan dapat dikirim ulang
+--     (keputusan §13.4).
+--   * Role kustom (keputusan §13.7): Owner workspace boleh
+--     membuat, mengedit, dan menghapus role kustom beserta
+--     izinnya. Role bawaan sistem tidak dapat diubah/dihapus.
+--
+-- Migrasi data v1: data organisasi tunggal yang sudah ada
+-- dipindahkan ke satu workspace awal ("Workspace Default")
+-- dengan pemiliknya sebagai Owner. Migrasi tersebut dilakukan
+-- lewat skrip migrasi Prisma, bukan file ini.
+-- =========================================================
+
+-- =========================================================
 -- 1. USERS
 -- =========================================================
 
@@ -6,13 +63,15 @@ CREATE TABLE users (
     id VARCHAR(26) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255), -- NULL untuk akun yang hanya memakai Google.
+    -- NULL untuk akun yang hanya memakai Google.
+    password VARCHAR(255),
 
     -- Akun Google: diisi saat register/login Google.
     google_id VARCHAR(255) UNIQUE,
     auth_provider VARCHAR(10) NOT NULL DEFAULT 'EMAIL',
 
-    -- TRUE setelah pengguna menyelesaikan onboarding (membuat workspace). FALSE = baru register.
+    -- TRUE setelah pengguna menyelesaikan onboarding
+    -- (membuat workspace). FALSE = baru register.
     onboarding_completed BOOLEAN NOT NULL DEFAULT FALSE,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -21,6 +80,7 @@ CREATE TABLE users (
     CONSTRAINT chk_auth_provider
         CHECK (auth_provider IN ('EMAIL', 'GOOGLE')),
 
+    -- Akun email wajib punya password; akun Google wajib punya google_id.
     CONSTRAINT chk_auth_credentials
         CHECK (
             (auth_provider = 'GOOGLE' OR password IS NOT NULL)
@@ -33,6 +93,12 @@ CREATE TABLE users (
 -- 2. INDUSTRIES (bidang usaha)
 -- =========================================================
 
+-- Daftar bidang usaha untuk onboarding workspace.
+-- Baris sistem (seed) punya created_by NULL.
+-- Owner workspace boleh menambah bidang sendiri
+-- (keputusan §13.2); baris tersebut punya created_by terisi.
+-- UNIQUE(name, created_by): nama yang sama boleh dipakai
+-- oleh pembuat yang berbeda (termasuk sistem vs owner).
 CREATE TABLE industries (
     id VARCHAR(26) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -55,7 +121,9 @@ CREATE TABLE industries (
 -- =========================================================
 -- 3. WORKSPACES
 -- =========================================================
-
+-- Satu workspace = satu perusahaan/organisasi.
+-- owner_id UNIQUE: satu akun hanya boleh memiliki satu
+-- workspace yang dibuatnya sendiri.
 CREATE TABLE workspaces (
     id VARCHAR(26) PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -85,6 +153,14 @@ CREATE TABLE workspaces (
 -- =========================================================
 -- 4. WORKSPACE ROLES
 -- =========================================================
+-- Role per workspace.
+-- workspace_id NULL + is_system TRUE = role bawaan sistem,
+-- berlaku untuk semua workspace (OWNER, MANAGER,
+-- DIVISION_LEADER, MEMBER). Role bawaan sistem tidak dapat
+-- diubah atau dihapus.
+-- workspace_id terisi + is_system FALSE = role kustom milik
+-- satu workspace, dibuat/diedit/dihapus oleh Owner-nya.
+-- Nama role unik per workspace.
 
 CREATE TABLE workspace_roles (
     id VARCHAR(26) PRIMARY KEY,
@@ -124,7 +200,22 @@ CREATE TABLE workspace_roles (
 -- =========================================================
 -- 5. ROLE PERMISSIONS
 -- =========================================================
-
+-- Izin yang dimiliki satu role, dipilih dari katalog izin
+-- sistem di bawah (CHECK). Satu baris = satu izin.
+-- Katalog izin (25 izin):
+--   workspace.view, workspace.update, workspace.delete,
+--   workspace.manage_divisions, workspace.manage_templates,
+--   workspace.manage_industries,
+--   member.invite, member.manage, member.view,
+--   project.create, project.update, project.delete, project.view,
+--   task.create, task.update, task.delete, task.delegate,
+--   task.update_status, task.view,
+--   attachment.upload, attachment.delete,
+--   comment.create,
+--   dashboard.view, analytics.view, history.view
+-- Menambah izin BARU ke katalog adalah perubahan skema;
+-- membuat role baru dengan izin yang sudah ada TIDAK butuh
+-- perubahan skema (cukup INSERT).
 CREATE TABLE role_permissions (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -149,6 +240,7 @@ CREATE TABLE role_permissions (
                 'workspace.manage_industries',
                 'member.invite',
                 'member.manage',
+                'member.view',
                 'project.create',
                 'project.update',
                 'project.delete',
@@ -176,7 +268,18 @@ CREATE TABLE role_permissions (
 -- =========================================================
 -- 6. WORKSPACE MEMBERSHIPS
 -- =========================================================
-
+-- Keanggotaan + role PER WORKSPACE.
+-- role_id merujuk ke workspace_roles: role bawaan sistem
+-- (workspace_id NULL) atau role kustom milik workspace ini.
+-- Aplikasi wajib memeriksa bahwa role kustom yang dipakai
+-- memang milik workspace yang bersangkutan.
+-- Saat workspace dibuat, aplikasi membuat satu baris
+-- membership dengan role OWNER sistem untuk pembuatnya.
+-- Tepat satu OWNER per workspace ditegakkan aplikasi
+-- (role OWNER sistem hanya diberikan saat pembuatan
+-- workspace; perubahan role yang akan menciptakan OWNER
+-- kedua ditolak). Undangan yang diterima juga membuat
+-- satu baris di sini.
 CREATE TABLE workspace_memberships (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -211,7 +314,9 @@ CREATE TABLE workspace_memberships (
 -- =========================================================
 -- 7. DIVISIONS
 -- =========================================================
-
+-- Divisi berada di dalam satu workspace.
+-- Nama divisi unik PER WORKSPACE (bukan global):
+-- dua workspace boleh sama-sama punya divisi "IT".
 CREATE TABLE divisions (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -241,7 +346,10 @@ CREATE TABLE divisions (
 -- =========================================================
 -- 8. PROJECT TEMPLATES (saran proyek per bidang usaha)
 -- =========================================================
-
+-- workspace_id NULL = template bawaan sistem (berlaku untuk
+-- semua workspace, dikaitkan ke satu bidang usaha).
+-- workspace_id terisi = template kustom milik satu workspace,
+-- dibuat/diedit oleh Owner-nya (keputusan §13.6).
 CREATE TABLE project_templates (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -276,7 +384,9 @@ CREATE TABLE project_templates (
 -- =========================================================
 -- 9. PROJECTS
 -- =========================================================
-
+-- owner_id = pembuat proyek = Owner proyek.
+-- project_template_id terisi bila proyek dibuat dari
+-- sebuah template (saran proyek).
 CREATE TABLE projects (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -289,6 +399,7 @@ CREATE TABLE projects (
     owner_id VARCHAR(26) NOT NULL,
     industry_id VARCHAR(26),
     project_template_id VARCHAR(26),
+    kind VARCHAR(20) NOT NULL DEFAULT 'INDIVIDUAL',
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -312,13 +423,19 @@ CREATE TABLE projects (
         FOREIGN KEY (project_template_id)
         REFERENCES project_templates(id)
         ON DELETE SET NULL
+
+    CONSTRAINT chk_project_kind
+        CHECK (kind IN ('INDIVIDUAL', 'TEAM'))
 );
 
 
 -- =========================================================
 -- 10. TASK TEMPLATES (template tugas per jenis proyek)
 -- =========================================================
-
+-- Satu project_template punya banyak task_template.
+-- parent_template_id NULL = tugas utama template;
+-- berisi ID task_template = subtugas template.
+-- sort_order menentukan urutan tampil template.
 CREATE TABLE task_templates (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -359,7 +476,9 @@ CREATE TABLE task_templates (
 -- =========================================================
 -- 11. TASKS
 -- =========================================================
-
+-- Denormalisasi dari projects.workspace_id agar setiap
+-- query tugas dapat difilter langsung per workspace
+-- (isolasi data antar workspace).
 CREATE TABLE tasks (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -531,7 +650,16 @@ CREATE TABLE task_comments (
 -- =========================================================
 -- 15. INVITATIONS (undangan lewat email)
 -- =========================================================
-
+-- project_id NULL = undangan ke workspace (role MEMBER
+-- atau DIVISION_LEADER di tingkat workspace).
+-- project_id terisi = undangan ke satu proyek tertentu.
+-- role_id merujuk ke workspace_roles. Role OWNER sistem
+-- tidak dapat diundang (diperiksa aplikasi); role yang
+-- masih dipakai undangan pending tidak dapat dihapus
+-- (ON DELETE RESTRICT).
+-- expires_at = created_at + 7 hari. Undangan dapat dikirim
+-- ulang: pengiriman ulang membuat token baru dengan
+-- expires_at baru (baris lama ditandai EXPIRED).
 CREATE TABLE invitations (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -729,6 +857,12 @@ ON invitations(email);
 CREATE INDEX idx_invitations_status
 ON invitations(status);
 
+CREATE INDEX idx_project_members_project_id
+ON project_members(project_id);
+
+CREATE INDEX idx_project_members_user_id
+ON project_members(user_id);
+
 
 -- =========================================================
 -- 17. UPDATED_AT TRIGGER
@@ -798,6 +932,10 @@ BEFORE UPDATE ON invitations
 FOR EACH ROW
 EXECUTE FUNCTION update_updated_at();
 
+CREATE TRIGGER trigger_task_comments_updated_at
+BEFORE UPDATE ON task_comments
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
 
 -- =========================================================
 -- 18. SEED — DATA SISTEM (contoh)
@@ -832,7 +970,7 @@ EXECUTE FUNCTION update_updated_at();
 -- SELECT 'rp_owner_' || ROW_NUMBER() OVER (), 'role_owner', p
 -- FROM (VALUES ('workspace.view'), ('workspace.update'), ('workspace.delete'),
 --   ('workspace.manage_divisions'), ('workspace.manage_templates'),
---   ('workspace.manage_industries'), ('member.invite'), ('member.manage'),
+--   ('workspace.manage_industries'), ('member.invite'), ('member.manage'), ('member.view'),
 --   ('project.create'), ('project.update'), ('project.delete'), ('project.view'),
 --   ('task.create'), ('task.update'), ('task.delete'), ('task.delegate'),
 --   ('task.update_status'), ('task.view'),
@@ -843,9 +981,9 @@ EXECUTE FUNCTION update_updated_at();
 -- MANAGER — proyek + tugas + lampiran + komentar + dashboard:
 -- INSERT INTO role_permissions (id, role_id, permission)
 -- SELECT 'rp_manager_' || ROW_NUMBER() OVER (), 'role_manager', p
--- FROM (VALUES ('project.create'), ('project.update'), ('project.delete'),
---   ('project.view'), ('task.create'), ('task.update'), ('task.delete'),
---   ('task.delegate'), ('task.update_status'), ('task.view'),
+-- FROM (VALUES ('workspace.view'), ('member.view'),
+--   ('project.create'), ('project.update'), ('project.delete'), ('project.view'),
+--   ('task.create'), ('task.delegate'), ('task.update_status'), ('task.view'),
 --   ('attachment.upload'), ('attachment.delete'), ('comment.create'),
 --   ('dashboard.view'), ('analytics.view'), ('history.view')) AS t(p)
 -- ON CONFLICT DO NOTHING;
@@ -853,8 +991,8 @@ EXECUTE FUNCTION update_updated_at();
 -- DIVISION_LEADER — tugas divisinya + undang anggota ke divisinya:
 -- INSERT INTO role_permissions (id, role_id, permission)
 -- SELECT 'rp_leader_' || ROW_NUMBER() OVER (), 'role_leader', p
--- FROM (VALUES ('task.create'), ('task.update'), ('task.delete'),
---   ('task.delegate'), ('task.update_status'), ('task.view'),
+-- FROM (VALUES ('workspace.view'), ('member.view'),
+--   ('task.create'), ('task.update'), ('task.delete'), ('task.delegate'), ('task.update_status'),
 --   ('attachment.upload'), ('attachment.delete'), ('comment.create'),
 --   ('member.invite'), ('dashboard.view'), ('history.view')) AS t(p)
 -- ON CONFLICT DO NOTHING;
@@ -862,7 +1000,8 @@ EXECUTE FUNCTION update_updated_at();
 -- MEMBER — mengerjakan tugas sendiri:
 -- INSERT INTO role_permissions (id, role_id, permission)
 -- SELECT 'rp_member_' || ROW_NUMBER() OVER (), 'role_member', p
--- FROM (VALUES ('task.update_status'), ('task.view'),
+-- FROM (VALUES ('workspace.view'), ('member.view'),
+--   ('task.update_status'), ('task.view'),
 --   ('attachment.upload'), ('comment.create'),
 --   ('dashboard.view'), ('history.view')) AS t(p)
 -- ON CONFLICT DO NOTHING;
