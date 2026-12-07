@@ -4,6 +4,7 @@ import { btnClass, btnRedClass } from '../ui/UiClasses';
 const PAGE_TITLES: Record<PageId, { title: string; sub: string }> = {
   dashboard: { title: 'Dashboard', sub: 'Ringkasan progres & analitik' },
   projects: { title: 'Project', sub: 'Kelola project dan progresnya' },
+  projectDetail: { title: 'Detail Project', sub: 'Tugas dan Tim Proyek' },
   tasks: { title: 'Daftar Tugas', sub: 'Cari, filter, dan kelola tugas' },
   taskDetail: { title: 'Detail Tugas', sub: 'Status, subtugas, lampiran, riwayat' },
   delegation: { title: 'Delegasi Tugas', sub: 'Delegasi berjenjang ke divisi & anggota' },
