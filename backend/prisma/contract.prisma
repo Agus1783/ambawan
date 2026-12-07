@@ -117,6 +117,7 @@ model Projects {
   projectTemplateId VarChar(26)?       @map("project_template_id")
   createdAt         TimestamptzString  @default(now()) @map("created_at")
   updatedAt         TimestamptzString  @default(now()) @map("updated_at")
+  kind              VarChar(20)        @default("INDIVIDUAL")
   invitations       Invitations[]
   projectMembers    ProjectMembers[]
   tasks             Tasks[]
@@ -127,6 +128,7 @@ model Projects {
 
   @@index([ownerId], map: "idx_projects_owner_id")
   @@index([workspaceId], map: "idx_projects_workspace_id")
+  @@check(expression: "((kind)::text = ANY ((ARRAY['INDIVIDUAL'::character varying, 'TEAM'::character varying])::text[]))", map: "chk_project_kind")
   @@map("projects")
 }
 
