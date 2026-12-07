@@ -26,6 +26,7 @@ function toProject(project: ProjectRow) {
     owner_id: project.ownerId,
     industry_id: project.industryId,
     project_template_id: project.projectTemplateId,
+    kind: project.kind,
   };
 }
 
@@ -246,6 +247,7 @@ export const ProjectService = {
           ownerId: userId,
           industryId,
           projectTemplateId: input.project_template_id ?? null,
+          kind: input.kind ?? 'INDIVIDUAL',
         },
         tx.orm,
       );
@@ -282,6 +284,7 @@ export const ProjectService = {
       name: input.name,
       description: input.description,
       deadline: input.deadline,
+      kind: input.kind,
     });
     if (!updated) {
       throw new NotFoundError('Project tidak ditemukan', 'PROJECT_NOT_FOUND');

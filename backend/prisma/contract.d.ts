@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'8da4b05ccd163192a5e432190d52e13df946d2e0f4c952f9cf997da8da956ee4'>;
+  StorageHashBase<'0ff134ef3fe498537785512d2644b2623e7738821a1aaff36b5f4ab08a66b0e5'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -276,6 +276,7 @@ export type FieldOutputTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: Varchar<26>;
       readonly industryId: Varchar<26> | null;
+      readonly kind: Varchar<20>;
       readonly name: Varchar<150>;
       readonly ownerId: Varchar<26>;
       readonly projectTemplateId: Varchar<26> | null;
@@ -436,6 +437,7 @@ export type FieldInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['sql/varchar@1']['input'];
       readonly industryId: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly kind: CodecTypes['sql/varchar@1']['input'];
       readonly name: CodecTypes['sql/varchar@1']['input'];
       readonly ownerId: CodecTypes['sql/varchar@1']['input'];
       readonly projectTemplateId: CodecTypes['sql/varchar@1']['input'] | null;
@@ -606,6 +608,7 @@ export type StorageColumnTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly id: Varchar<26>;
       readonly industry_id: Varchar<26> | null;
+      readonly kind: Varchar<20>;
       readonly name: Varchar<150>;
       readonly owner_id: Varchar<26>;
       readonly project_template_id: Varchar<26> | null;
@@ -766,6 +769,7 @@ export type StorageColumnInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['sql/varchar@1']['input'];
       readonly industry_id: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly kind: CodecTypes['sql/varchar@1']['input'];
       readonly name: CodecTypes['sql/varchar@1']['input'];
       readonly owner_id: CodecTypes['sql/varchar@1']['input'];
       readonly project_template_id: CodecTypes['sql/varchar@1']['input'] | null;
@@ -950,6 +954,7 @@ export namespace Models {
     description: CodecTypes['pg/text@1']['output'] | null;
     id: Varchar<26>;
     industryId: Varchar<26> | null;
+    kind: Varchar<20>;
     name: Varchar<150>;
     ownerId: Varchar<26>;
     projectTemplateId: Varchar<26> | null;
@@ -1779,6 +1784,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sql/varchar@1';
                   readonly nullable: true;
                   readonly typeParams: { readonly length: 26 };
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'INDIVIDUAL'>;
+                  };
+                  readonly typeParams: { readonly length: 20 };
                   readonly many: false;
                 };
                 readonly name: {
@@ -3531,6 +3547,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 26 };
                 };
               };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 20 };
+                };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: {
@@ -3663,6 +3687,7 @@ type ContractBase = Omit<
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly industryId: { readonly column: 'industry_id' };
+                readonly kind: { readonly column: 'kind' };
                 readonly name: { readonly column: 'name' };
                 readonly ownerId: { readonly column: 'owner_id' };
                 readonly projectTemplateId: { readonly column: 'project_template_id' };

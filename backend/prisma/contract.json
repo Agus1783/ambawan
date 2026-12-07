@@ -916,6 +916,16 @@
                   }
                 }
               },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -1091,6 +1101,9 @@
                 },
                 "industryId": {
                   "column": "industry_id"
+                },
+                "kind": {
+                  "column": "kind"
                 },
                 "name": {
                   "column": "name"
@@ -3653,6 +3666,12 @@
               "uniques": []
             },
             "projects": {
+              "checks": [
+                {
+                  "expression": "((kind)::text = ANY ((ARRAY['INDIVIDUAL'::character varying, 'TEAM'::character varying])::text[]))",
+                  "name": "chk_project_kind"
+                }
+              ],
               "columns": {
                 "created_at": {
                   "codecId": "pg/timestamptz-string@1",
@@ -3687,6 +3706,18 @@
                   "nullable": true,
                   "typeParams": {
                     "length": 26
+                  }
+                },
+                "kind": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "default": {
+                    "kind": "literal",
+                    "value": "INDIVIDUAL"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 20
                   }
                 },
                 "name": {
@@ -5296,7 +5327,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8da4b05ccd163192a5e432190d52e13df946d2e0f4c952f9cf997da8da956ee4"
+    "storageHash": "0ff134ef3fe498537785512d2644b2623e7738821a1aaff36b5f4ab08a66b0e5"
   },
   "capabilities": {
     "postgres": {
