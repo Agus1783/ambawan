@@ -147,6 +147,7 @@ export const ProjectRepository = {
         data.projectTemplateId === null
           ? null
           : varchar<26>(data.projectTemplateId),
+      kind: varchar<20>(data.kind),
     });
   },
 
