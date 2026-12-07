@@ -192,11 +192,29 @@ function App() {
     new Set(),
   );
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  // Project yang sedang dibuka di halaman Detail Project (v1.2 langkah 2).
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    null,
+  );
+  // Halaman tujuan tombol kembali dari Detail Tugas: 'tasks' bila task
+  // dibuka dari Daftar Tugas global, 'projectDetail' bila dibuka dari
+  // dalam sebuah project (langkah 3). Nilai default 'tasks' menjaga
+  // perilaku lama selama jalur project belum dipakai.
+  const [taskDetailBack, setTaskDetailBack] = useState<PageId>('tasks');
   const [comments, setComments] = useState<Record<string, string[]>>({
     tsk_01: ["Progress sudah 70%, API login hampir selesai."],
   });
 
-  const navigate = (next: PageId) => setPage(next);
+  // Navigasi antar halaman; bila tujuannya Detail Project, simpan dulu
+  // id project yang dibuka supaya halaman detail tahu project mana
+  // yang dimuat (langkah 3). Dipakai Sidebar (satu argumen) dan
+  // pembuka halaman detail (dua argumen).
+  const navigate = (next: PageId, projectId?: string) => {
+    if (next === 'projectDetail' && projectId) {
+      setSelectedProjectId(projectId);
+    }
+    setPage(next);
+  };
 
   // Detail task dari API (Tahap 2 langkah 4): ambil GET /tasks/:id lalu
   // simpan ke taskList supaya TaskDetailPage menampilkan data asli.
@@ -204,6 +222,7 @@ function App() {
   // mock yang sudah ada di taskList.
   const openTaskDetail = (id: string) => {
     setSelectedTaskId(id);
+    setTaskDetailBack('tasks');
     setPage("taskDetail");
     api
       .getTask(id)
@@ -234,7 +253,8 @@ function App() {
   };
 
   // Hapus task API (DELETE /tasks/:id): setelah 204, keluarkan dari
-  // daftar lokal dan kembali ke halaman Tasks.
+  // daftar lokal dan kembali ke halaman asal task dibuka (Daftar Tugas
+  // global atau Detail Project).
   const deleteTaskApi = async (id: string): Promise<void> => {
     await api.deleteTask(id);
     setTaskList((prev) => prev.filter((t) => t.id !== id));
@@ -244,7 +264,7 @@ function App() {
       return next;
     });
     setSelectedTaskId(null);
-    setPage("tasks");
+    setPage(taskDetailBack);
   };
 
   // Delegasi task API (POST /tasks/:id/delegate): perbarui
@@ -330,6 +350,13 @@ function App() {
                 canManageProjects={role === "OWNER" || role === "MANAGER"}
               />
             )}
+            {page === "projectDetail" && (
+              <p className="text-mk-muted">
+                Halaman Detail Project
+                {selectedProjectId ? ` — project ${selectedProjectId}` : ""}.
+                Tab Tugas dan Tim Proyek menyusul di langkah 3 dan 4.
+              </p>
+            )}
             {page === "tasks" && (
               <TasksPage
                 activeWorkspace={activeWorkspace}
@@ -346,7 +373,12 @@ function App() {
                 role={role}
                 isApiTask={apiTaskIds.has(selectedTask.id)}
                 currentUserId={user.id}
-                onBack={() => navigate("tasks")}
+                onBack={() => navigate(taskDetailBack)}
+                backLabel={
+                  taskDetailBack === 'projectDetail'
+                    ? '← Kembali ke Project'
+                    : '← Kembali ke Daftar'
+                }
                 onUpdateStatus={updateTaskStatus}
                 onDeleteTask={deleteTaskApi}
                 onDelegateTask={delegateTaskApi}

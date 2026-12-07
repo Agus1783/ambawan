@@ -5,9 +5,6 @@ const NAV: { id: PageId; label: string; roles: RoleName[] }[] = [
   { id: 'dashboard', label: 'Dashboard', roles: ['ADMIN', 'OWNER', 'MANAGER', 'DIVISION_LEADER', 'MEMBER'] },
   { id: 'workspace', label: 'Workspace', roles: ['ADMIN', 'OWNER', 'MANAGER', 'DIVISION_LEADER', 'MEMBER'] },
   { id: 'projects', label: 'Project', roles: ['ADMIN', 'OWNER', 'MANAGER'] },
-  { id: 'tasks', label: 'Daftar Tugas', roles: ['ADMIN', 'OWNER', 'MANAGER', 'DIVISION_LEADER', 'MEMBER'] },
-  { id: 'delegation', label: 'Delegasi', roles: ['ADMIN', 'OWNER', 'MANAGER', 'DIVISION_LEADER'] },
-  { id: 'organization', label: 'Organisasi', roles: ['ADMIN', 'OWNER'] },
   { id: 'myTasks', label: 'Tugas Saya', roles: ['ADMIN', 'OWNER', 'MANAGER', 'DIVISION_LEADER', 'MEMBER'] },
 ];
 
@@ -44,7 +41,7 @@ export function Sidebar({
           <button
             key={n.id}
             type="button"
-            className={`text-left border-2 border-black dark:border-mk-bg rounded-lg px-3 py-2.5 font-bold shadow-[2px_2px_0_#111] dark:shadow-[2px_2px_0_#f5f5f0] hover:bg-mk-yellow-soft ${page === n.id || (n.id === 'tasks' && page === 'taskDetail') ? 'bg-mk-yellow text-black' : 'bg-white dark:bg-[#2d2d2d]'}`}
+            className={`text-left border-2 border-black dark:border-mk-bg rounded-lg px-3 py-2.5 font-bold shadow-[2px_2px_0_#111] dark:shadow-[2px_2px_0_#f5f5f0] hover:bg-mk-yellow-soft ${page === n.id || (n.id === 'projects' && (page === 'projectDetail' || page === 'taskDetail')) ? 'bg-mk-yellow text-black' : 'bg-white dark:bg-[#2d2d2d]'}`}
             onClick={() => onNavigate(n.id)}
           >
             {n.label}

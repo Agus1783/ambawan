@@ -142,6 +142,7 @@ export function TaskDetailPage({
   isApiTask,
   currentUserId,
   onBack,
+  backLabel = '← Kembali ke Daftar',
   onUpdateStatus,
   onDeleteTask,
   onDelegateTask,
@@ -155,6 +156,8 @@ export function TaskDetailPage({
   isApiTask: boolean;
   currentUserId: string;
   onBack: () => void;
+  /** Label tombol kembali; '← Kembali ke Project' bila task dibuka dari dalam project (v1.2). */
+  backLabel?: string;
   onUpdateStatus: (id: string, status: TaskStatus) => Promise<void>;
   onDeleteTask: (id: string) => Promise<void>;
   onDelegateTask: (id: string, input: DelegateTaskInput) => Promise<void>;
@@ -701,7 +704,7 @@ export function TaskDetailPage({
   return (
     <div className={stackClass}>
       <div className={rowClass}>
-        <button type="button" className={btnClass} onClick={onBack}>← Kembali ke Daftar</button>
+        <button type="button" className={btnClass} onClick={onBack}>{backLabel}</button>
         {isApiTask && CAN_DELETE_TASK.includes(role) && (
           <button
             type="button"
