@@ -118,6 +118,7 @@ model Projects {
   kind              VarChar(20)        @default("INDIVIDUAL")
   createdAt         TimestamptzString  @default(now()) @map("created_at")
   updatedAt         TimestamptzString  @default(now()) @map("updated_at")
+  kind              VarChar(20)        @default("INDIVIDUAL")
   invitations       Invitations[]
   projectMembers    ProjectMembers[]
   tasks             Tasks[]

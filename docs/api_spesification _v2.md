@@ -31,8 +31,8 @@ Semua data (divisi, project, task, lampiran, riwayat, komentar) terisolasi per w
 
 **Catatan v2.1.0 (30 November 2026):** alur produk v1.2 — Daftar Tugas berada di dalam tiap proyek (bukan daftar global), divisi/anggota/undangan/role dikelola di Tim Proyek (menu di dalam proyek) dengan menu Organisasi level workspace dinonaktifkan untuk sementara, dan Rekomendasi Template saat buat proyek memakai template dari database (bukan AI). **Tidak ada endpoint baru, endpoint yang dihapus, atau perubahan skema** pada versi ini; perubahan hanya pada cara UI memakai endpoint yang sudah ada (lihat §13.2, §13.17, §14.1, §22).
 
-**Catatan v2.2.0 (30 November 2026):** tambah kolom `kind` di tabel `projects` (`INDIVIDUAL` | `TEAM`, default `INDIVIDUAL`) untuk membedakan Project Individu dan Project Team (keputusan alur v1.2). Tidak ada endpoint baru atau yang dihapus; `kind` dikirim pada `POST /projects` dan dapat diubah lewat `PUT /projects/:id` (lihat §13.2, §13.4). Di UI, `kind = TEAM` menampilkan tab Tim Proyek dan bagian delegasi di Detail Tugas; `kind = INDIVIDUAL` menyembunyikan keduanya.
 
+**Catatan v2.2.0 (30 November 2026):** tambah kolom `kind` di tabel `projects` (`INDIVIDUAL` | `TEAM`, default `INDIVIDUAL`) untuk membedakan Project Individu dan Project Team (keputusan alur v1.2). Tidak ada endpoint baru atau yang dihapus; `kind` dikirim pada `POST /projects` dan dapat diubah lewat `PUT /projects/:id` (lihat §13.2, §13.4). Di UI, `kind = TEAM` menampilkan tab Tim Proyek dan bagian delegasi di Detail Tugas; `kind = INDIVIDUAL` menyembunyikan keduanya.
 ---
 
 # 2. Role, Permission & Scope

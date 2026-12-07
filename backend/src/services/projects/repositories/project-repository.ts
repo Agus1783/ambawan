@@ -1,18 +1,17 @@
-import { nanoid } from 'nanoid';
-import { and, or } from '@prisma/orm-postgres/orm-client';
-import type { TimestamptzString } from '@prisma/orm-postgres/target/codec-types';
-import type { Varchar } from '@prisma/orm-postgres/target/codec-types';
-import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
-import { varchar } from '../../../utils/varchar';
-import { timestamptz } from '../../invitations/repositories/invitation-repository';
+import { nanoid } from "nanoid";
+import { and, or } from "@prisma/orm-postgres/orm-client";
+import type { TimestamptzString } from "@prisma/orm-postgres/target/codec-types";
+import type { Varchar } from "@prisma/orm-postgres/target/codec-types";
+import type { Scalars } from "@prisma/orm-postgres/family-contract/types";
+import type { Models } from "../../../../prisma/contract";
+import { db } from "../../../../prisma/db";
+import { varchar } from "../../../utils/varchar";
+import { timestamptz } from "../../invitations/repositories/invitation-repository";
 
 export type ProjectRow = Scalars<Models.public_Projects>;
 export type ProjectUserRow = Scalars<Models.public_Users>;
 export type ProjectRoleRow = Scalars<Models.public_WorkspaceRoles>;
-export type ProjectMembershipRow =
-  Scalars<Models.public_WorkspaceMemberships>;
+export type ProjectMembershipRow = Scalars<Models.public_WorkspaceMemberships>;
 export type ProjectMemberRow = Scalars<Models.public_ProjectMembers>;
 export type ProjectTaskRow = Scalars<Models.public_Tasks>;
 export type ProjectTaskTemplateRow = Scalars<Models.public_TaskTemplates>;
@@ -26,7 +25,7 @@ function projectsFiltered(
   return db.orm.public.Projects.where((p) => {
     const preds = [p.workspaceId.eq(varchar<26>(workspaceId))];
     if (opts.search) {
-      const pattern = `%${opts.search.replace(/[%_\\]/g, '\\$&')}%`;
+      const pattern = `%${opts.search.replace(/[%_\\]/g, "\\$&")}%`;
       // Cari di nama ATAU deskripsi.
       preds.push(or(p.name.ilike(pattern), p.description.ilike(pattern)));
     }
@@ -60,9 +59,7 @@ export const ProjectRepository = {
   },
 
   findUserById(id: string) {
-    return db.orm.public.Users.where((u) =>
-      u.id.eq(varchar<26>(id)),
-    ).first();
+    return db.orm.public.Users.where((u) => u.id.eq(varchar<26>(id))).first();
   },
 
   async findUsersByIds(ids: string[]): Promise<ProjectUserRow[]> {
@@ -118,9 +115,9 @@ export const ProjectRepository = {
     workspaceId: string,
     opts: { search?: string | undefined },
   ): Promise<number> {
-    const result = await projectsFiltered(workspaceId, opts).aggregate(
-      (a) => ({ total: a.count() }),
-    );
+    const result = await projectsFiltered(workspaceId, opts).aggregate((a) => ({
+      total: a.count(),
+    }));
     return result.total;
   },
 
@@ -142,8 +139,7 @@ export const ProjectRepository = {
       workspaceId: varchar<26>(data.workspaceId),
       name: varchar<150>(data.name),
       description: data.description,
-      deadline:
-        data.deadline === null ? null : timestamptz(data.deadline),
+      deadline: data.deadline === null ? null : timestamptz(data.deadline),
       ownerId: varchar<26>(data.ownerId),
       industryId:
         data.industryId === null ? null : varchar<26>(data.industryId),
@@ -183,15 +179,13 @@ export const ProjectRepository = {
     if (data.kind !== undefined) {
       updateData.kind = varchar<20>(data.kind);
     }
-    return orm.public.Projects.where((p) =>
-      p.id.eq(varchar<26>(id)),
-    ).update(updateData);
+    return orm.public.Projects.where((p) => p.id.eq(varchar<26>(id))).update(
+      updateData,
+    );
   },
 
   deleteProject(id: string, orm: OrmClient = db.orm) {
-    return orm.public.Projects.where((p) =>
-      p.id.eq(varchar<26>(id)),
-    ).delete();
+    return orm.public.Projects.where((p) => p.id.eq(varchar<26>(id))).delete();
   },
 
   async countTasksByProject(projectId: string): Promise<number> {
@@ -205,7 +199,7 @@ export const ProjectRepository = {
     const result = await db.orm.public.Tasks.where((t) =>
       t.projectId.eq(varchar<26>(projectId)),
     )
-      .where((t) => t.status.eq(varchar<30>('COMPLETED')))
+      .where((t) => t.status.eq(varchar<30>("COMPLETED")))
       .aggregate((a) => ({ total: a.count() }));
     return result.total;
   },

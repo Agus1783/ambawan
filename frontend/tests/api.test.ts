@@ -403,7 +403,7 @@ describe('api proyek & template (langkah 3)', () => {
     );
   });
 
-  it('createProject dengan apply_task_template: true mengirim field tersebut', async () => {
+   it('createProject dengan apply_task_template: true mengirim field tersebut', async () => {
     const fetchMock = mockFetch(201, {
       success: true,
       message: 'Project berhasil dibuat',
@@ -561,7 +561,7 @@ describe('api proyek & template (langkah 3)', () => {
       ],
     });
 
-    const result = await api.listProjectMembers('prj_01');
+     const result = await api.listProjectMembers('prj_01');
 
     expect(result).toHaveLength(2);
     expect(result[0]?.name).toBe('Budi Santoso');
@@ -631,7 +631,7 @@ describe('api tugas (langkah 4)', () => {
       expect.anything(),
     );
   });
-
+  
   it('createTask POST /tasks mengembalikan task ringkas (201)', async () => {
     const fetchMock = mockFetch(201, {
       success: true,

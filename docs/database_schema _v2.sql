@@ -55,7 +55,6 @@
 -- lewat skrip migrasi Prisma, bukan file ini.
 -- =========================================================
 
-
 -- =========================================================
 -- 1. USERS
 -- =========================================================
@@ -64,7 +63,6 @@ CREATE TABLE users (
     id VARCHAR(26) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
-
     -- NULL untuk akun yang hanya memakai Google.
     password VARCHAR(255),
 
@@ -82,8 +80,7 @@ CREATE TABLE users (
     CONSTRAINT chk_auth_provider
         CHECK (auth_provider IN ('EMAIL', 'GOOGLE')),
 
-    -- Akun email wajib punya password;
-    -- akun Google wajib punya google_id.
+    -- Akun email wajib punya password; akun Google wajib punya google_id.
     CONSTRAINT chk_auth_credentials
         CHECK (
             (auth_provider = 'GOOGLE' OR password IS NOT NULL)
@@ -102,6 +99,12 @@ CREATE TABLE users (
 -- UNIQUE(name, created_by): nama yang sama boleh dipakai
 -- oleh pembuat yang berbeda (termasuk sistem vs owner).
 
+-- Daftar bidang usaha untuk onboarding workspace.
+-- Baris sistem (seed) punya created_by NULL.
+-- Owner workspace boleh menambah bidang sendiri
+-- (keputusan §13.2); baris tersebut punya created_by terisi.
+-- UNIQUE(name, created_by): nama yang sama boleh dipakai
+-- oleh pembuat yang berbeda (termasuk sistem vs owner).
 CREATE TABLE industries (
     id VARCHAR(26) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -128,7 +131,6 @@ CREATE TABLE industries (
 -- Satu workspace = satu perusahaan/organisasi.
 -- owner_id UNIQUE: satu akun hanya boleh memiliki satu
 -- workspace yang dibuatnya sendiri.
-
 CREATE TABLE workspaces (
     id VARCHAR(26) PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -222,7 +224,6 @@ CREATE TABLE workspace_roles (
 -- Menambah izin BARU ke katalog adalah perubahan skema;
 -- membuat role baru dengan izin yang sudah ada TIDAK butuh
 -- perubahan skema (cukup INSERT).
-
 CREATE TABLE role_permissions (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -287,7 +288,6 @@ CREATE TABLE role_permissions (
 -- workspace; perubahan role yang akan menciptakan OWNER
 -- kedua ditolak). Undangan yang diterima juga membuat
 -- satu baris di sini.
-
 CREATE TABLE workspace_memberships (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -325,7 +325,6 @@ CREATE TABLE workspace_memberships (
 -- Divisi berada di dalam satu workspace.
 -- Nama divisi unik PER WORKSPACE (bukan global):
 -- dua workspace boleh sama-sama punya divisi "IT".
-
 CREATE TABLE divisions (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -359,7 +358,6 @@ CREATE TABLE divisions (
 -- semua workspace, dikaitkan ke satu bidang usaha).
 -- workspace_id terisi = template kustom milik satu workspace,
 -- dibuat/diedit oleh Owner-nya (keputusan §13.6).
-
 CREATE TABLE project_templates (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -397,7 +395,6 @@ CREATE TABLE project_templates (
 -- owner_id = pembuat proyek = Owner proyek.
 -- project_template_id terisi bila proyek dibuat dari
 -- sebuah template (saran proyek).
-
 CREATE TABLE projects (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -433,7 +430,7 @@ CREATE TABLE projects (
     CONSTRAINT fk_project_template
         FOREIGN KEY (project_template_id)
         REFERENCES project_templates(id)
-        ON DELETE SET NULL,
+        ON DELETE SET NULL
 
     CONSTRAINT chk_project_kind
         CHECK (kind IN ('INDIVIDUAL', 'TEAM'))
@@ -447,7 +444,6 @@ CREATE TABLE projects (
 -- parent_template_id NULL = tugas utama template;
 -- berisi ID task_template = subtugas template.
 -- sort_order menentukan urutan tampil template.
-
 CREATE TABLE task_templates (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -488,7 +484,9 @@ CREATE TABLE task_templates (
 -- =========================================================
 -- 11. TASKS
 -- =========================================================
-
+-- Denormalisasi dari projects.workspace_id agar setiap
+-- query tugas dapat difilter langsung per workspace
+-- (isolasi data antar workspace).
 CREATE TABLE tasks (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -674,7 +672,6 @@ CREATE TABLE task_comments (
 -- expires_at = created_at + 7 hari. Undangan dapat dikirim
 -- ulang: pengiriman ulang membuat token baru dengan
 -- expires_at baru (baris lama ditandai EXPIRED).
-
 CREATE TABLE invitations (
     id VARCHAR(26) PRIMARY KEY,
 
@@ -953,6 +950,10 @@ BEFORE UPDATE ON invitations
 FOR EACH ROW
 EXECUTE FUNCTION update_updated_at();
 
+CREATE TRIGGER trigger_task_comments_updated_at
+BEFORE UPDATE ON task_comments
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at();
 
 -- =========================================================
 -- 19. SEED — DATA SISTEM (contoh)
@@ -987,8 +988,7 @@ EXECUTE FUNCTION update_updated_at();
 -- SELECT 'rp_owner_' || ROW_NUMBER() OVER (), 'role_owner', p
 -- FROM (VALUES ('workspace.view'), ('workspace.update'), ('workspace.delete'),
 --   ('workspace.manage_divisions'), ('workspace.manage_templates'),
---   ('workspace.manage_industries'), ('member.invite'), ('member.manage'),
---   ('member.view'),
+--   ('workspace.manage_industries'), ('member.invite'), ('member.manage'), ('member.view'),
 --   ('project.create'), ('project.update'), ('project.delete'), ('project.view'),
 --   ('task.create'), ('task.update'), ('task.delete'), ('task.delegate'),
 --   ('task.update_status'), ('task.view'),
@@ -1000,9 +1000,8 @@ EXECUTE FUNCTION update_updated_at();
 -- INSERT INTO role_permissions (id, role_id, permission)
 -- SELECT 'rp_manager_' || ROW_NUMBER() OVER (), 'role_manager', p
 -- FROM (VALUES ('workspace.view'), ('member.view'),
---   ('project.create'), ('project.update'), ('project.delete'),
---   ('project.view'), ('task.create'), ('task.update'), ('task.delete'),
---   ('task.delegate'), ('task.update_status'), ('task.view'),
+--   ('project.create'), ('project.update'), ('project.delete'), ('project.view'),
+--   ('task.create'), ('task.delegate'), ('task.update_status'), ('task.view'),
 --   ('attachment.upload'), ('attachment.delete'), ('comment.create'),
 --   ('dashboard.view'), ('analytics.view'), ('history.view')) AS t(p)
 -- ON CONFLICT DO NOTHING;
@@ -1011,8 +1010,7 @@ EXECUTE FUNCTION update_updated_at();
 -- INSERT INTO role_permissions (id, role_id, permission)
 -- SELECT 'rp_leader_' || ROW_NUMBER() OVER (), 'role_leader', p
 -- FROM (VALUES ('workspace.view'), ('member.view'),
---   ('task.create'), ('task.update'), ('task.delete'),
---   ('task.delegate'), ('task.update_status'), ('task.view'),
+--   ('task.create'), ('task.update'), ('task.delete'), ('task.delegate'), ('task.update_status'),
 --   ('attachment.upload'), ('attachment.delete'), ('comment.create'),
 --   ('member.invite'), ('dashboard.view'), ('history.view')) AS t(p)
 -- ON CONFLICT DO NOTHING;
