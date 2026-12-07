@@ -6,6 +6,7 @@ import { DelegationPage } from "./pages/DelegationPage";
 import { MyTasksPage } from "./pages/MyTasksPage";
 import { OrganizationPage } from "./pages/OrganizationPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
+import { ProjectDetailPage } from "./pages/ProjectDetailPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { TaskDetailPage } from "./pages/TaskDetailPage";
@@ -26,6 +27,7 @@ import {
 } from "./utils/workspace";
 import type {
   PageId,
+  ProjectKind,
   RoleName,
   Task,
   TaskStatus,
@@ -201,6 +203,11 @@ function App() {
   // dalam sebuah project (langkah 3). Nilai default 'tasks' menjaga
   // perilaku lama selama jalur project belum dipakai.
   const [taskDetailBack, setTaskDetailBack] = useState<PageId>('tasks');
+  // Jenis project task yang sedang dibuka (v1.2 langkah 3): dipakai
+  // TaskDetailPage untuk menampilkan bagian delegasi hanya pada
+  // project TEAM; null bila jenisnya tidak diketahui.
+  const [selectedProjectKind, setSelectedProjectKind] =
+    useState<ProjectKind | null>(null);
   const [comments, setComments] = useState<Record<string, string[]>>({
     tsk_01: ["Progress sudah 70%, API login hampir selesai."],
   });
@@ -220,9 +227,16 @@ function App() {
   // simpan ke taskList supaya TaskDetailPage menampilkan data asli.
   // Bila gagal (mis. task mock dari halaman lain), tetap pakai task
   // mock yang sudah ada di taskList.
-  const openTaskDetail = (id: string) => {
+  // `back` = halaman tujuan tombol kembali; `kind` = jenis project
+  // task ini (v1.2 langkah 3, untuk gating delegasi di detail).
+  const openTaskDetail = (
+    id: string,
+    back: PageId = 'tasks',
+    kind?: ProjectKind,
+  ) => {
     setSelectedTaskId(id);
-    setTaskDetailBack('tasks');
+    setTaskDetailBack(back);
+    setSelectedProjectKind(kind ?? null);
     setPage("taskDetail");
     api
       .getTask(id)
@@ -351,17 +365,22 @@ function App() {
               />
             )}
             {page === "projectDetail" && (
-              <p className="text-mk-muted">
-                Halaman Detail Project
-                {selectedProjectId ? ` — project ${selectedProjectId}` : ""}.
-                Tab Tugas dan Tim Proyek menyusul di langkah 3 dan 4.
-              </p>
+              <ProjectDetailPage
+                activeWorkspace={activeWorkspace}
+                projectId={selectedProjectId}
+                role={role}
+                onSelectTask={(id, kind) =>
+                  openTaskDetail(id, 'projectDetail', kind)
+                }
+              />
             )}
             {page === "tasks" && (
               <TasksPage
                 activeWorkspace={activeWorkspace}
                 role={role}
-                onSelectTask={openTaskDetail}
+                onSelectTask={(id, kind) =>
+                  openTaskDetail(id, 'tasks', kind)
+                }
               />
             )}
 
@@ -373,6 +392,7 @@ function App() {
                 role={role}
                 isApiTask={apiTaskIds.has(selectedTask.id)}
                 currentUserId={user.id}
+                projectKind={selectedProjectKind}
                 onBack={() => navigate(taskDetailBack)}
                 backLabel={
                   taskDetailBack === 'projectDetail'

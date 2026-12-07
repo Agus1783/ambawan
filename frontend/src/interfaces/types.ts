@@ -40,6 +40,9 @@ export interface Project {
   deadline: string;
 }
 
+/** Jenis project (v1.2): INDIVIDUAL = satu orang, TEAM = tim proyek. */
+export type ProjectKind = 'INDIVIDUAL' | 'TEAM';
+
 export interface Task {
   id: string;
   projectId: string;

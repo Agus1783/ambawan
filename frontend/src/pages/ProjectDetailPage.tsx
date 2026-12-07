@@ -1,0 +1,340 @@
+// Halaman Detail Project (v1.2 langkah 3): tab Tugas + tab Tim Proyek.
+//
+// - Tab Tugas: daftar task project ini (GET /tasks?project_id=...),
+//   filter + paginasi + form buat task yang sama dengan TasksPage,
+//   tapi tanpa dropdown Project (project sudah tetap dari konteks).
+// - Tab Tim Proyek: hanya untuk project TEAM (kind === 'TEAM');
+//   isinya menyusul di langkah 4.
+// - Klik baris membuka Detail Tugas; tombol kembali di sana mengarah
+//   balik ke halaman ini (taskDetailBack 'projectDetail' di App).
+import { useEffect, useState } from 'react';
+import type { ProjectKind, RoleName, Task } from '../interfaces/types';
+import api, {
+  pesanErrorApi,
+  taskFromApiTask,
+  type CreateTaskInput,
+  type Division,
+  type Project,
+  type ProjectDetail,
+  type Workspace,
+  type WorkspaceMember,
+} from '../utils/api';
+import {
+  TaskFormModal,
+  type TaskFormValues,
+} from '../components/tasks/TaskFormModal';
+import { TaskFilters } from '../components/tasks/TaskFilters';
+import { TaskTable } from '../components/tasks/TaskTable';
+import { TaskPagination } from '../components/tasks/TaskPagination';
+import { useTaskFilter } from '../components/tasks/useTaskFilter';
+import {
+  btnClass,
+  btnYellowClass,
+  cardClass,
+  mutedClass,
+  rowClass,
+  sectionTitleClass,
+  stackClass,
+} from '../components/ui/UiClasses';
+
+const CAN_CREATE_TASK: RoleName[] = [
+  'ADMIN',
+  'OWNER',
+  'MANAGER',
+  'DIVISION_LEADER',
+];
+
+type DetailTab = 'tasks' | 'team';
+
+export function ProjectDetailPage({
+  activeWorkspace,
+  projectId,
+  role,
+  onSelectTask,
+}: {
+  activeWorkspace: Workspace | null;
+  projectId: string | null;
+  role: RoleName;
+  onSelectTask: (id: string, kind: ProjectKind) => void;
+}) {
+  const [project, setProject] = useState<ProjectDetail | null>(null);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [divisions, setDivisions] = useState<Division[]>([]);
+  const [members, setMembers] = useState<WorkspaceMember[]>([]);
+  // Project yang datanya sudah dimuat; loading diturunkan dari sini
+  // (pola TasksPage) supaya effect tidak memanggil setState sinkron.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const loading =
+    activeWorkspace !== null &&
+    projectId !== null &&
+    loadedFor !== `${activeWorkspace.id}:${projectId}`;
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [formSubmitting, setFormSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [tab, setTab] = useState<DetailTab>('tasks');
+
+  const filter = useTaskFilter(tasks);
+
+  const fetchProjectData = (
+    workspaceId: string,
+    pid: string,
+    isCancelled?: () => boolean,
+  ) => {
+    return Promise.all([
+      api.getProject(pid),
+      api.listTasks(workspaceId, { projectId: pid }),
+      api.listDivisions(workspaceId),
+      api.listWorkspaceMembers(workspaceId),
+    ])
+      .then(([apiProject, apiTasks, apiDivisions, apiMembers]) => {
+        if (isCancelled?.()) return;
+        setProject(apiProject);
+        setTasks(apiTasks.map(taskFromApiTask));
+        setDivisions(apiDivisions);
+        setMembers(apiMembers);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (isCancelled?.()) return;
+        setError(pesanErrorApi(err));
+        setProject(null);
+        setTasks([]);
+        setDivisions([]);
+        setMembers([]);
+      })
+      .finally(() => {
+        if (!isCancelled?.()) setLoadedFor(`${workspaceId}:${pid}`);
+      });
+  };
+
+  useEffect(() => {
+    if (!activeWorkspace || !projectId) {
+      return;
+    }
+    let cancelled = false;
+    void fetchProjectData(activeWorkspace.id, projectId, () => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [activeWorkspace, projectId]);
+
+  const submitTask = async (values: TaskFormValues) => {
+    if (!activeWorkspace || !project) return;
+    const input: CreateTaskInput = {
+      workspace_id: activeWorkspace.id,
+      project_id: values.projectId,
+      title: values.title,
+      description: values.description || undefined,
+      priority: values.priority,
+      // Form tanggal -> ISO datetime (konvensi yang sama dengan langkah 3).
+      deadline: `${values.deadline}T00:00:00.000Z`,
+      assignee_id: values.assigneeId || undefined,
+      division_id: values.divisionId || undefined,
+    };
+    setFormSubmitting(true);
+    setFormError(null);
+    try {
+      await api.createTask(input);
+      await fetchProjectData(activeWorkspace.id, project.id);
+      setShowForm(false);
+      filter.setPage(1);
+      setNotice('Task dibuat.');
+    } catch (err) {
+      setFormError(pesanErrorApi(err));
+    } finally {
+      setFormSubmitting(false);
+    }
+  };
+
+  if (!activeWorkspace) {
+    return (
+      <div className={stackClass}>
+        <div className={cardClass}>
+          <p className={mutedClass}>
+            Pilih workspace aktif dulu di menu Workspace untuk melihat
+            detail project.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!projectId) {
+    return (
+      <div className={stackClass}>
+        <div className={cardClass}>
+          <p className={mutedClass}>Pilih project dulu di menu Project.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Project untuk TaskTable: satu baris supaya nama project tampil,
+  // bukan id mentah (pola TasksPage).
+  const tableProjects: Project[] = project
+    ? [
+        {
+          ...project,
+          taskCount: tasks.length,
+          completedTaskCount: tasks.filter((t) => t.status === 'COMPLETED')
+            .length,
+        },
+      ]
+    : [];
+
+  const isTeam = project?.kind === 'TEAM';
+  const kindLabel = project
+    ? isTeam
+      ? 'Project Tim'
+      : 'Project Individu'
+    : '';
+
+  return (
+    <div className={stackClass}>
+      <div className={cardClass}>
+        <h2 className={sectionTitleClass}>
+          {project?.name ?? 'Memuat project...'}
+        </h2>
+        {project?.description && (
+          <p className={mutedClass}>{project.description}</p>
+        )}
+        <p className={mutedClass}>
+          {kindLabel}
+          {project?.deadline
+            ? ` • Deadline ${project.deadline.slice(0, 10)}`
+            : ''}
+          {` • ${tasks.length} task`}
+        </p>
+      </div>
+
+      <div className={rowClass}>
+        <button
+          type="button"
+          className={tab === 'tasks' ? btnYellowClass : btnClass}
+          onClick={() => setTab('tasks')}
+        >
+          Tugas
+        </button>
+        {isTeam && (
+          <button
+            type="button"
+            className={tab === 'team' ? btnYellowClass : btnClass}
+            onClick={() => setTab('team')}
+          >
+            Tim Proyek
+          </button>
+        )}
+      </div>
+
+      {tab === 'tasks' && (
+        <>
+          {CAN_CREATE_TASK.includes(role) && (
+            <div className={rowClass}>
+              <button
+                type="button"
+                className={btnYellowClass}
+                onClick={() => {
+                  setFormError(null);
+                  setShowForm(true);
+                }}
+              >
+                + Tambah Tugas
+              </button>
+            </div>
+          )}
+
+          {showForm && project && (
+            <TaskFormModal
+              projects={[]}
+              divisions={divisions}
+              members={members}
+              initialProjectId={project.id}
+              fixedProjectId={project.id}
+              submitting={formSubmitting}
+              error={formError}
+              onClose={() => setShowForm(false)}
+              onSubmit={submitTask}
+            />
+          )}
+
+          {notice && (
+            <p className={mutedClass} role="status">
+              {notice}
+            </p>
+          )}
+
+          {loading && <p className={mutedClass}>Memuat task...</p>}
+
+          {error && (
+            <div className={cardClass}>
+              <p role="alert">{error}</p>
+              <button
+                type="button"
+                className={btnClass}
+                onClick={() => {
+                  setLoadedFor(null);
+                  void fetchProjectData(activeWorkspace.id, projectId);
+                }}
+              >
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && (
+            <>
+              <TaskFilters
+                query={filter.query}
+                statusFilter={filter.statusFilter}
+                priorityFilter={filter.priorityFilter}
+                divisionFilter={filter.divisionFilter}
+                divisions={divisions}
+                onQueryChange={(value) => {
+                  filter.setQuery(value);
+                  filter.resetPage();
+                }}
+                onStatusChange={(value) => {
+                  filter.setStatusFilter(value);
+                  filter.resetPage();
+                }}
+                onPriorityChange={(value) => {
+                  filter.setPriorityFilter(value);
+                  filter.resetPage();
+                }}
+                onDivisionChange={(value) => {
+                  filter.setDivisionFilter(value);
+                  filter.resetPage();
+                }}
+              />
+
+              <TaskTable
+                tasks={filter.pageItems}
+                projects={tableProjects}
+                members={members}
+                onSelectTask={(id) =>
+                  onSelectTask(id, project?.kind ?? 'INDIVIDUAL')
+                }
+              />
+
+              <TaskPagination
+                safePage={filter.safePage}
+                totalPages={filter.totalPages}
+                total={filter.filtered.length}
+                onPrev={() => filter.setPage(filter.safePage - 1)}
+                onNext={() => filter.setPage(filter.safePage + 1)}
+              />
+            </>
+          )}
+        </>
+      )}
+
+      {tab === 'team' && isTeam && (
+        <div className={cardClass}>
+          <p className={mutedClass}>Tim Proyek menyusul di langkah 4.</p>
+        </div>
+      )}
+    </div>
+  );
+}

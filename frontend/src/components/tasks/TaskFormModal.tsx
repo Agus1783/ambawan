@@ -39,6 +39,7 @@ export function TaskFormModal({
   divisions,
   members,
   initialProjectId,
+  fixedProjectId,
   submitting,
   error,
   onClose,
@@ -48,6 +49,9 @@ export function TaskFormModal({
   divisions: Division[];
   members: WorkspaceMember[];
   initialProjectId: string;
+  /** Bila diisi (Detail Project, v1.2 langkah 3): dropdown Project
+      disembunyikan dan task selalu dibuat di project ini. */
+  fixedProjectId?: string;
   submitting: boolean;
   error: string | null;
   onClose: () => void;
@@ -55,7 +59,9 @@ export function TaskFormModal({
 }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [projectId, setProjectId] = useState(initialProjectId);
+  const [projectId, setProjectId] = useState(
+    fixedProjectId ?? initialProjectId,
+  );
   const [divisionId, setDivisionId] = useState('');
   const [assigneeId, setAssigneeId] = useState('');
   const [priority, setPriority] = useState<Priority>('P3');
@@ -63,9 +69,10 @@ export function TaskFormModal({
 
   const submitTask = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !projectId || !deadline) return;
+    const effectiveProjectId = fixedProjectId ?? projectId;
+    if (!title.trim() || !effectiveProjectId || !deadline) return;
     onSubmit({
-      projectId,
+      projectId: effectiveProjectId,
       title: title.trim(),
       description: description.trim(),
       priority,
@@ -96,23 +103,25 @@ export function TaskFormModal({
             rows={3}
           />
         </label>
-        <label className={fieldClass}>
-          <span className={fieldLabelClass}>Project</span>
-          <select
-            className={inputClass}
-            value={projectId}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-              setProjectId(e.target.value)
-            }
-          >
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {projects.length === 0 && (
+        {!fixedProjectId && (
+          <label className={fieldClass}>
+            <span className={fieldLabelClass}>Project</span>
+            <select
+              className={inputClass}
+              value={projectId}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setProjectId(e.target.value)
+              }
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!fixedProjectId && projects.length === 0 && (
           <p className={mutedClass}>
             Belum ada project di workspace ini — buat project dulu di menu
             Projects.
@@ -180,7 +189,7 @@ export function TaskFormModal({
           <button
             type="submit"
             className={btnYellowClass}
-            disabled={submitting || projects.length === 0}
+            disabled={submitting || (!fixedProjectId && projects.length === 0)}
           >
             {submitting ? 'Menyimpan...' : 'Simpan Task'}
           </button>
