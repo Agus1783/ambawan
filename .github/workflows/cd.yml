@@ -1,0 +1,27 @@
+name: CD Backend (Render)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/cd.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy-backend:
+    runs-on: ubuntu-latest
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Cek secret Deploy Hook
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Secret RENDER_DEPLOY_HOOK_URL belum diisi."
+            echo "Tambahkan di: repo → Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+      - name: Panggil Deploy Hook Render
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+      - name: Selesai
+        run: echo "Deploy hook terkirim. Build berjalan di Render — pantau di dashboard."
