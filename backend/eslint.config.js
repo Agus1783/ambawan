@@ -3,9 +3,6 @@ import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import googleConfig from 'eslint-config-google';
 import jsdoc from 'eslint-plugin-jsdoc';
-import globals from 'globals';
-import pluginJs from "@eslint/js";
-import tseslint from "typescript-eslint";
 
 export default [
   // mengabaikan folder hasil build atau dependensi
@@ -27,8 +24,18 @@ export default [
         sourceType: 'module',
       },
       globals: {
-        ...globals.node,
-      }
+        process: 'readonly',
+        console: 'readonly',
+        Buffer: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
+        URL: 'readonly',
+        fetch: 'readonly',
+      },
     },
     plugins: {
       '@typescript-eslint': tsPlugin,
@@ -42,19 +49,33 @@ export default [
       'valid-jsdoc': 'off',
       'linebreak-style': 'off',
       'object-curly-spacing': ['error', 'always'],
-      'jsdoc/require-jsdoc': 'error',
+      'jsdoc/require-jsdoc': 'warn',
       'jsdoc/check-alignment': 'error',
-      'jsdoc/check-indentation': 'error',
+      'jsdoc/check-indentation': 'warn',
+
+      // Penyesuaian gaya dengan kode yang sudah berjalan di tim:
+      // indentasi 2 spasi polos, operator ternary di awal baris,
+      // batas baris 100 karakter, Router() bukan konstruktor.
+      'indent': ['error', 2, { 'SwitchCase': 1 }],
+      'operator-linebreak': ['error', 'after',
+        { 'overrides': { '?': 'before', ':': 'before' } }],
+      'max-len': ['error', { 'code': 100, 'ignoreUrls': true,
+        'ignoreTemplateLiterals': true, 'ignorePattern': '^import ' }],
+      'new-cap': ['error', { 'capIsNewExceptions': ['Router'] }],
+      'quotes': ['warn', 'single', { 'avoidEscape': true }],
+      // Pemeriksaan nama tak terdefinisi dilakukan compiler TypeScript.
+      'no-undef': 'off',
 
       // Mengambil rekomendasi aturan untuk TypeScript
       ...tsPlugin.configs.recommended.rules,
 
       // Penyesuaian khusus TypeScript agar tidak konflik dengan aturan Google:
       'no-unused-vars': 'off', // Matikan bawaan JS
-      '@typescript-eslint/no-unused-vars': ['error'], // bawaan TS
-
+      '@typescript-eslint/no-unused-vars': ['error', {
+        'argsIgnorePattern': '^_',
+        'varsIgnorePattern': '^_',
+        'destructuredArrayIgnorePattern': '^_',
+      }],
     },
   },
-  pluginJs.configs.recommended,
-  ...tseslint.configs.recommended,
 ];

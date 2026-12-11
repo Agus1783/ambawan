@@ -22,7 +22,7 @@ const EXPECTED_MODELS = [
   'TaskAttachments',
   'TaskComments',
   'Invitations',
-  'ProjectMembers'
+  'ProjectMembers',
 ];
 
 
@@ -33,8 +33,8 @@ describe('artefak prisma contract', () => {
     const content = readFileSync(path, 'utf8');
     for (const model of EXPECTED_MODELS) {
       assert.ok(
-          content.includes(`model ${model} `),
-          `model ${model} tidak dideklarasikan di contract.prisma`,
+        content.includes(`model ${model} `),
+        `model ${model} tidak dideklarasikan di contract.prisma`,
       );
     }
   });
@@ -59,8 +59,8 @@ describe('artefak prisma contract', () => {
     assert.ok(existsSync(path), 'prisma.config.ts tidak ditemukan');
     const content = readFileSync(path, 'utf8');
     assert.ok(
-        content.includes('prisma/contract.prisma'),
-        'prisma.config.ts tidak mereferensikan prisma/contract.prisma',
+      content.includes('prisma/contract.prisma'),
+      'prisma.config.ts tidak mereferensikan prisma/contract.prisma',
     );
   });
 
@@ -76,8 +76,8 @@ describe('dokumentasi environment', () => {
     assert.ok(existsSync(path), '.env.example tidak ditemukan');
     const content = readFileSync(path, 'utf8');
     assert.ok(
-        content.includes('DATABASE_URL'),
-        '.env.example tidak mendokumentasikan DATABASE_URL',
+      content.includes('DATABASE_URL'),
+      '.env.example tidak mendokumentasikan DATABASE_URL',
     );
   });
 });

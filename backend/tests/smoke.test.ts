@@ -36,7 +36,7 @@ let withDb = false;
 // DATABASE_URL saat diimpor).
 let TokenManager: typeof import('../src/utils/token-manager').TokenManager;
 let seedSystemData: typeof import('../src/utils/seed').seedSystemData;
-let pgClientCtor: typeof import('pg').Client;
+let PgClientCtor: typeof import('pg').Client;
 
 interface Envelope {
   success: boolean;
@@ -90,12 +90,12 @@ describe('smoke test HTTP', () => {
     }
 
     const pg = await import('pg');
-    pgClientCtor = pg.Client;
+    PgClientCtor = pg.Client;
 
     // Probe database: SELECT 1 dengan timeout singkat. Gagal
     // (refused/timeout) berarti Tier A memakai jalur tanpa-DB.
     try {
-      const probe = new pgClientCtor({
+      const probe = new PgClientCtor({
         connectionString: process.env['DATABASE_URL'],
         connectionTimeoutMillis: 3000,
       });
@@ -457,7 +457,7 @@ describe('smoke test HTTP', () => {
             headers: authHeaders(tokenB),
           });
         }
-        const client = new pgClientCtor({
+        const client = new PgClientCtor({
           connectionString: process.env['DATABASE_URL'],
           connectionTimeoutMillis: 3000,
         });

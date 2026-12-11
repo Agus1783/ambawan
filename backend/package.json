@@ -13,8 +13,8 @@
     "contract:emit": "prisma contract emit",
     "lint": "tsc --noEmit",
     "seed": "tsx prisma/seed.ts",
-    "eslint": "pnpm eslint .",
-    "lint:fix": "pnpm eslint . --fix"
+    "eslint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "keywords": [],
   "author": "",

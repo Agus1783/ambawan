@@ -20,7 +20,7 @@ export function errorResponse(
   message: string,
   code: string,
   details: unknown = null,
-  statusCode = 400
+  statusCode = 400,
 ): Response {
   return res
     .status(statusCode)

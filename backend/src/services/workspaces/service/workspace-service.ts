@@ -6,7 +6,6 @@ import type {
   WorkspaceRow,
 } from '../repositories/workspace-repository';
 import {
-  AuthenticationError,
   AuthorizationError,
   InvariantError,
   NotFoundError,
