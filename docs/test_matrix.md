@@ -104,9 +104,14 @@ Skenario yang langsung membuktikan fondasi autentikasi Sprint 1:
 
 1. **ESLint backend belum menjadi gerbang CI.** Skrip `pnpm lint` di
    backend menjalankan `tsc --noEmit`; ESLint berjalan lewat skrip
-   terpisah `pnpm eslint` dan belum dipanggil workflow CI. Tindak
-   lanjut: tambahkan langkah ESLint backend ke `.github/workflows/ci.yml`
-   atau satukan skrip lint, setelah temuan nomor 2 dirapikan.
+   terpisah `pnpm eslint` dan belum dipanggil workflow CI. Saat log
+   bukti linter diambil pada 11 Desember 2026, ditemukan pula skrip
+   `eslint` di `backend/package.json` memanggil dirinya sendiri
+   (`"eslint": "pnpm eslint ."`), sehingga perintah berputar tanpa
+   henti; skrip itu diperbaiki menjadi `"eslint": "eslint ."` pada
+   Pull Request yang sama dengan dokumen ini. Tindak lanjut: tambahkan
+   langkah ESLint backend ke `.github/workflows/ci.yml` atau satukan
+   skrip lint, setelah temuan nomor 2 dirapikan.
 2. **Konfigurasi ESLint backend memuat impor ganda.** `@eslint/js`
    diimpor sebagai `js` dan `pluginJs`, dan rekomendasi
    `typescript-eslint` disebar dua kali di akhir berkas. Tindak lanjut:
