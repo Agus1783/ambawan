@@ -8,7 +8,7 @@ export default [
   // mengabaikan folder hasil build atau dependensi
   {
     ignores: ['dist/', 'node_modules/', 'build/', 'prisma/',
-      'prisma.config.ts'],
+      'prisma.config.ts', '.agents/', '.claude/', '.cursor/', '.devin/'],
   },
 
   // menerapkan rekomendasi JavaScript bawaan ESLint
