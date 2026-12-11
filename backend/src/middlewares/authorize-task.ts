@@ -28,15 +28,15 @@ export type TaskMembership = {
  * berada dalam scope-nya.
  *
  * - Anggota workspace: izin diambil dari role keanggotaan
- *   workspace; scope mengikuti nama role (§14.1):
- *   OWNER/MANAGER melihat semua task; DIVISION_LEADER
- *   melihat task yang diberikan kepadanya, yang diberikan
- *   ke divisinya, dan subtask di bawah kewenangannya;
- *   MEMBER/role kustom hanya melihat task yang diberikan
- *   kepadanya.
+ * workspace; scope mengikuti nama role (§14.1):
+ * OWNER/MANAGER melihat semua task; DIVISION_LEADER
+ * melihat task yang diberikan kepadanya, yang diberikan
+ * ke divisinya, dan subtask di bawah kewenangannya;
+ * MEMBER/role kustom hanya melihat task yang diberikan
+ * kepadanya.
  * - Anggota proyek saja (bukan anggota workspace): izin
- *   diambil dari role undangannya di proyek itu; scope =
- *   semua task di proyek tersebut.
+ * diambil dari role undangannya di proyek itu; scope =
+ * semua task di proyek tersebut.
  * - Bukan keduanya -> 403 TASK_ACCESS_DENIED.
  */
 export async function loadTask(taskId: string): Promise<TaskRow> {
@@ -49,6 +49,9 @@ export async function loadTask(taskId: string): Promise<TaskRow> {
   return task;
 }
 
+/**
+ *
+ */
 async function findProjectMembershipWithPermissions(
   projectId: string,
   userId: string,
@@ -69,6 +72,9 @@ async function findProjectMembershipWithPermissions(
   };
 }
 
+/**
+ *
+ */
 async function findLedDivisionIds(
   workspaceId: string,
   userId: string,

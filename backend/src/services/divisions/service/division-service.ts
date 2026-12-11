@@ -13,6 +13,9 @@ import type {
   UpdateDivisionInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function toRole(role: { id: string; name: string; isSystem: boolean }) {
   return {
     id: role.id,
@@ -62,6 +65,9 @@ async function resolveDivisionMembers(division: DivisionRow) {
     .filter((m): m is NonNullable<typeof m> => m !== null);
 }
 
+/**
+ *
+ */
 async function loadDivision(divisionId: string) {
   const division = await DivisionRepository.findById(divisionId);
   if (!division) {
@@ -70,6 +76,9 @@ async function loadDivision(divisionId: string) {
   return division;
 }
 
+/**
+ *
+ */
 function toDivisionWithLeader(
   division: DivisionRow,
   leader: { id: string; name: string } | null,

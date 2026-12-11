@@ -13,6 +13,9 @@ import {
 } from '../../../utils/cache';
 import type { CreateIndustryInput } from '../validator/schema';
 
+/**
+ *
+ */
 function toIndustryResponse(row: {
   id: string;
   name: string;

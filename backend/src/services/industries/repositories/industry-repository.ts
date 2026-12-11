@@ -8,6 +8,9 @@ import { varchar } from '../../../utils/varchar';
 export type IndustryRow = Scalars<Models.public_Industries>;
 export type ProjectTemplateRow = Scalars<Models.public_ProjectTemplates>;
 
+/**
+ *
+ */
 function industriesFiltered(search?: string | undefined) {
   if (!search) {
     return db.orm.public.Industries.where((i) => i.id.isNotNull());
@@ -65,7 +68,7 @@ export const IndustryRepository = {
   },
 
   /** Saran proyek = template sistem untuk bidang ini (spec §9.3).
-   *  Template kustom milik workspace tidak ikut. */
+   * Template kustom milik workspace tidak ikut. */
   async findSystemTemplatesByIndustry(
     industryId: string,
   ): Promise<ProjectTemplateRow[]> {

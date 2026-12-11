@@ -31,6 +31,9 @@ function toPublicUser(user: UserRow) {
 
 export type PublicUser = ReturnType<typeof toPublicUser>;
 
+/**
+ *
+ */
 async function acceptPendingInvitations(
   userId: string,
   email: string,

@@ -33,6 +33,9 @@ export const TASK_STATUSES = [
   'CANCELLED',
 ] as const;
 
+/**
+ *
+ */
 function toTaskListItem(
   task: TaskRow,
   lookups: {
@@ -63,6 +66,9 @@ function toTaskListItem(
   };
 }
 
+/**
+ *
+ */
 async function loadLookups(tasks: TaskRow[]) {
   const [projects, divisions, users] = await Promise.all([
     TaskRepository.findProjectsByIds([
@@ -90,6 +96,9 @@ async function loadLookups(tasks: TaskRow[]) {
   };
 }
 
+/**
+ *
+ */
 async function loadTask(taskId: string) {
   const task = await TaskRepository.findById(taskId);
   if (!task) {

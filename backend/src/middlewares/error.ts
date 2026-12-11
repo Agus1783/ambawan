@@ -4,6 +4,9 @@ import { ZodError } from 'zod';
 import { ClientError } from '../exceptions/index';
 import { errorResponse } from '../utils/response';
 
+/**
+ *
+ */
 export default function ErrorHandler(
   err: unknown,
   _req: Request,

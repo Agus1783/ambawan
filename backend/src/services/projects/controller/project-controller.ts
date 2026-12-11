@@ -9,6 +9,9 @@ import type {
   UpdateProjectInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function requireUserId(req: Request): string {
   const userId = req.user?.id;
   if (!userId) {
@@ -17,6 +20,9 @@ function requireUserId(req: Request): string {
   return userId;
 }
 
+/**
+ *
+ */
 function requireProjectId(req: Request): string {
   const projectId = paramValue(req, 'id');
   if (!projectId) {

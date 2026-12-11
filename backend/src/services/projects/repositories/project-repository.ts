@@ -1,12 +1,12 @@
-import { nanoid } from "nanoid";
-import { and, or } from "@prisma/orm-postgres/orm-client";
-import type { TimestamptzString } from "@prisma/orm-postgres/target/codec-types";
-import type { Varchar } from "@prisma/orm-postgres/target/codec-types";
-import type { Scalars } from "@prisma/orm-postgres/family-contract/types";
-import type { Models } from "../../../../prisma/contract";
-import { db } from "../../../../prisma/db";
-import { varchar } from "../../../utils/varchar";
-import { timestamptz } from "../../invitations/repositories/invitation-repository";
+import { nanoid } from 'nanoid';
+import { and, or } from '@prisma/orm-postgres/orm-client';
+import type { TimestamptzString } from '@prisma/orm-postgres/target/codec-types';
+import type { Varchar } from '@prisma/orm-postgres/target/codec-types';
+import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
+import type { Models } from '../../../../prisma/contract';
+import { db } from '../../../../prisma/db';
+import { varchar } from '../../../utils/varchar';
+import { timestamptz } from '../../invitations/repositories/invitation-repository';
 
 export type ProjectRow = Scalars<Models.public_Projects>;
 export type ProjectUserRow = Scalars<Models.public_Users>;
@@ -18,6 +18,9 @@ export type ProjectTaskTemplateRow = Scalars<Models.public_TaskTemplates>;
 
 export type OrmClient = typeof db.orm;
 
+/**
+ *
+ */
 function projectsFiltered(
   workspaceId: string,
   opts: { search?: string | undefined },
@@ -25,7 +28,7 @@ function projectsFiltered(
   return db.orm.public.Projects.where((p) => {
     const preds = [p.workspaceId.eq(varchar<26>(workspaceId))];
     if (opts.search) {
-      const pattern = `%${opts.search.replace(/[%_\\]/g, "\\$&")}%`;
+      const pattern = `%${opts.search.replace(/[%_\\]/g, '\\$&')}%`;
       // Cari di nama ATAU deskripsi.
       preds.push(or(p.name.ilike(pattern), p.description.ilike(pattern)));
     }
@@ -199,7 +202,7 @@ export const ProjectRepository = {
     const result = await db.orm.public.Tasks.where((t) =>
       t.projectId.eq(varchar<26>(projectId)),
     )
-      .where((t) => t.status.eq(varchar<30>("COMPLETED")))
+      .where((t) => t.status.eq(varchar<30>('COMPLETED')))
       .aggregate((a) => ({ total: a.count() }));
     return result.total;
   },

@@ -6,10 +6,10 @@ import type { Transporter } from 'nodemailer';
  *
  * Konfigurasi lewat env (lihat `.env.example`):
  * - SMTP_HOST, SMTP_PORT (default 587), SMTP_USER, SMTP_PASS,
- *   SMTP_FROM — bila SMTP_HOST tidak diisi, email TIDAK dikirim
- *   dan token undangan dicatat di log server seperti sebelumnya.
+ * SMTP_FROM — bila SMTP_HOST tidak diisi, email TIDAK dikirim
+ * dan token undangan dicatat di log server seperti sebelumnya.
  * - FRONTEND_URL (atau APP_URL) — basis tautan accept undangan,
- *   default http://localhost:3000.
+ * default http://localhost:3000.
  *
  * Pengiriman selalu best-effort: kegagalan SMTP tidak pernah
  * menggagalkan request undangan (lihat
@@ -33,6 +33,9 @@ interface MailConfig {
   from: string;
 }
 
+/**
+ *
+ */
 function getMailConfig(): MailConfig | null {
   const host = process.env['SMTP_HOST'];
   if (!host) {
@@ -58,6 +61,9 @@ export function isMailConfigured(): boolean {
   return getMailConfig() !== null;
 }
 
+/**
+ *
+ */
 function appBaseUrl(): string {
   const base =
     process.env['FRONTEND_URL'] ??
@@ -77,6 +83,9 @@ export function buildInvitationAcceptUrl(token: string): string {
 
 let transporter: Transporter | null = null;
 
+/**
+ *
+ */
 function getTransporter(config: MailConfig): Transporter {
   if (!transporter) {
     transporter = nodemailer.createTransport({
@@ -94,37 +103,43 @@ function getTransporter(config: MailConfig): Transporter {
   return transporter;
 }
 
+/**
+ *
+ */
 function invitationText(input: InvitationEmailInput): string {
   const acceptUrl = buildInvitationAcceptUrl(input.token);
   const projectLine = input.projectName
     ? `Proyek: ${input.projectName}\n`
     : '';
   return (
-    `Halo,\n\n` +
+    'Halo,\n\n' +
     `Anda diundang untuk bergabung ke workspace "${input.workspaceName}" di AmbaDo sebagai ${input.roleName}.\n` +
     projectLine +
     `\nTerima undangan ini lewat tautan berikut:\n${acceptUrl}\n\n` +
     `Tautan berlaku sampai ${input.expiresAt}. ` +
-    `Setelah itu undangan kedaluwarsa dan perlu dikirim ulang.\n\n` +
-    `Abaikan email ini bila Anda tidak mengenal pengirimnya.\n`
+    'Setelah itu undangan kedaluwarsa dan perlu dikirim ulang.\n\n' +
+    'Abaikan email ini bila Anda tidak mengenal pengirimnya.\n'
   );
 }
 
+/**
+ *
+ */
 function invitationHtml(input: InvitationEmailInput): string {
   const acceptUrl = buildInvitationAcceptUrl(input.token);
   const projectLine = input.projectName
     ? `<p>Proyek: <strong>${input.projectName}</strong></p>`
     : '';
   return (
-    `<p>Halo,</p>` +
-    `<p>Anda diundang untuk bergabung ke workspace ` +
+    '<p>Halo,</p>' +
+    '<p>Anda diundang untuk bergabung ke workspace ' +
     `<strong>${input.workspaceName}</strong> di AmbaDo sebagai ` +
     `<strong>${input.roleName}</strong>.</p>` +
     projectLine +
     `<p><a href="${acceptUrl}">Terima undangan</a></p>` +
     `<p>Tautan berlaku sampai ${input.expiresAt}. Setelah itu ` +
-    `undangan kedaluwarsa dan perlu dikirim ulang.</p>` +
-    `<p>Abaikan email ini bila Anda tidak mengenal pengirimnya.</p>`
+    'undangan kedaluwarsa dan perlu dikirim ulang.</p>' +
+    '<p>Abaikan email ini bila Anda tidak mengenal pengirimnya.</p>'
   );
 }
 

@@ -14,6 +14,9 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
+/**
+ *
+ */
 export function parsePagination(query: unknown): PaginationQuery {
   const raw = query as Record<string, unknown>;
   const page = Math.max(
@@ -25,6 +28,9 @@ export function parsePagination(query: unknown): PaginationQuery {
   return { page, limit };
 }
 
+/**
+ *
+ */
 export function buildPaginationMeta(
   page: number,
   limit: number,
@@ -38,6 +44,9 @@ export function buildPaginationMeta(
   };
 }
 
+/**
+ *
+ */
 export function offsetOf(page: number, limit: number): number {
   return (page - 1) * limit;
 }

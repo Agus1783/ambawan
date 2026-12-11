@@ -20,20 +20,20 @@ import {
  * Dua jalur akses — yang pertama lolos langsung dipakai:
  *
  * 1. Anggota workspace pemilik proyek yang punya izin
- *    (`workspace_memberships` + `role_permissions`).
+ * (`workspace_memberships` + `role_permissions`).
  * 2. Anggota proyek saja (`project_members`): user yang diundang
- *    ke proyek ini, BUKAN anggota workspace. Izinnya = izin
- *    role yang tercantum pada undangannya, berlaku HANYA di
- *    proyek ini.
+ * ke proyek ini, BUKAN anggota workspace. Izinnya = izin
+ * role yang tercantum pada undangannya, berlaku HANYA di
+ * proyek ini.
  *
  * - Proyek tidak ada -> 404 PROJECT_NOT_FOUND
  * - Bukan anggota workspace maupun proyek -> 403 FORBIDDEN
- *   (spec §13 tidak punya kode PROJECT_NOT_MEMBER; FORBIDDEN
- *   yang dipakai di semua tabel error proyek)
+ * (spec §13 tidak punya kode PROJECT_NOT_MEMBER; FORBIDDEN
+ * yang dipakai di semua tabel error proyek)
  * - Anggota tapi tidak punya izin -> 403 FORBIDDEN
  * - Lolos -> `req.project` diisi { id, workspaceId, roleId,
- *   roleName, permissions }; `req.workspace` hanya diisi bila
- *   pemanggil lolos lewat jalur 1 (anggota workspace).
+ * roleName, permissions }; `req.workspace` hanya diisi bila
+ * pemanggil lolos lewat jalur 1 (anggota workspace).
  */
 export function authorizeProject(
   permission: string,

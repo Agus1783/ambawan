@@ -22,6 +22,9 @@ const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const INVITATION_STATUSES = ['PENDING', 'ACCEPTED', 'EXPIRED', 'DECLINED'];
 
+/**
+ *
+ */
 function toRole(role: InvitationRoleRow) {
   return {
     id: role.id,
@@ -30,10 +33,16 @@ function toRole(role: InvitationRoleRow) {
   };
 }
 
+/**
+ *
+ */
 function isExpired(invitation: InvitationRow): boolean {
   return new Date(invitation.expiresAt).getTime() <= Date.now();
 }
 
+/**
+ *
+ */
 function newExpiryIso(): string {
   return new Date(Date.now() + INVITATION_TTL_MS).toISOString();
 }

@@ -1,6 +1,9 @@
 import type { Response } from 'express';
 import type { PaginationMeta } from './pagination';
 
+/**
+ *
+ */
 export function successResponse(
   res: Response,
   message: string,
@@ -15,6 +18,9 @@ export function successResponse(
   return res.status(code).json(body);
 }
 
+/**
+ *
+ */
 export function errorResponse(
   res: Response,
   message: string,

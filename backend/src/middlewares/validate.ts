@@ -3,6 +3,9 @@ import type { z } from 'zod';
 import { ClientError } from '../exceptions/index';
 
 
+/**
+ *
+ */
 export function validate(schema: z.ZodType) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req.body);

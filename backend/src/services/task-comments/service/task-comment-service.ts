@@ -12,6 +12,9 @@ import {
 } from '../../../exceptions/index';
 import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
 
+/**
+ *
+ */
 function toComment(
   row: TaskCommentRow,
   user: { id: string; name: string } | undefined,

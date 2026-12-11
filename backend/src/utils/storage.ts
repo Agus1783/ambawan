@@ -32,6 +32,9 @@ interface StorageConfig {
   bucket: string;
 }
 
+/**
+ *
+ */
 function getStorageConfig(): StorageConfig | null {
   // Nilai .env yang diketik manual di Windows rawan kelebihan spasi
   // di ujung (atau spasi di tengah nama bucket) — rapikan dulu.
@@ -98,6 +101,9 @@ export function isStorageConfigured(): boolean {
 
 let supabaseClient: SupabaseClient | null = null;
 
+/**
+ *
+ */
 function getSupabaseClient(config: StorageConfig): SupabaseClient {
   if (!supabaseClient) {
     supabaseClient = createClient(config.url, config.serviceRoleKey);
@@ -105,6 +111,9 @@ function getSupabaseClient(config: StorageConfig): SupabaseClient {
   return supabaseClient;
 }
 
+/**
+ *
+ */
 function makeStoredName(originalName: string): string {
   const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, '_');
   return `${nanoid(12)}-${safeName}`;

@@ -17,6 +17,9 @@ import type {
   UpdateWorkspaceInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function toIndustry(industry: IndustryRow | null) {
   if (!industry) {
     return null;
@@ -24,6 +27,9 @@ function toIndustry(industry: IndustryRow | null) {
   return { id: industry.id, name: industry.name };
 }
 
+/**
+ *
+ */
 function toRole(role: WorkspaceRoleRow) {
   return {
     id: role.id,
@@ -32,6 +38,9 @@ function toRole(role: WorkspaceRoleRow) {
   };
 }
 
+/**
+ *
+ */
 function toWorkspaceDetail(
   workspace: WorkspaceRow,
   industry: IndustryRow | null,

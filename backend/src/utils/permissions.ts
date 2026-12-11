@@ -58,6 +58,9 @@ export const PERMISSION_SET: ReadonlySet<string> = new Set(
   PERMISSION_CATALOG.map((p) => p.permission),
 );
 
+/**
+ *
+ */
 export async function hasPermissionAnywhere(
   userId: string,
   permission: string,

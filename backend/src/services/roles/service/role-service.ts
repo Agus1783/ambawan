@@ -15,6 +15,9 @@ import type {
 
 const SYSTEM_ROLE_NAMES = ['OWNER', 'MANAGER', 'DIVISION_LEADER', 'MEMBER'];
 
+/**
+ *
+ */
 function toRoleResponse(
   role: RoleRow,
   permissions: string[],
@@ -28,6 +31,9 @@ function toRoleResponse(
   };
 }
 
+/**
+ *
+ */
 async function loadRoleForWorkspace(workspaceId: string, roleId: string) {
   const role = await RoleRepository.findById(roleId);
   // Role kustom milik workspace lain tidak terlihat dari sini.
