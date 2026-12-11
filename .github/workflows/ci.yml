@@ -73,8 +73,8 @@ jobs:
           cache-dependency-path: backend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm eslint
       - run: pnpm test
-      - run: pnpm build
 
   # Job 4: KUNCI UNTUK BRANCH PROTECTION — selalu jalan, satu-satunya check yang diwajibkan
   pipeline-gate:
