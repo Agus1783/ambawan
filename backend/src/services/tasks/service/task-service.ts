@@ -236,9 +236,8 @@ export const TaskService = {
       throw new NotFoundError('Project tidak ditemukan', 'PROJECT_NOT_FOUND');
     }
 
-    let parentTask: TaskRow | null = null;
     if (input.parent_task_id) {
-      parentTask = await TaskRepository.findById(input.parent_task_id);
+      const parentTask = await TaskRepository.findById(input.parent_task_id);
       if (!parentTask || parentTask.projectId !== input.project_id) {
         throw new NotFoundError('Parent task tidak ditemukan', 'TASK_NOT_FOUND');
       }

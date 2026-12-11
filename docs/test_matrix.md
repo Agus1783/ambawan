@@ -112,11 +112,25 @@ Skenario yang langsung membuktikan fondasi autentikasi Sprint 1:
    Pull Request yang sama dengan dokumen ini. Tindak lanjut: tambahkan
    langkah ESLint backend ke `.github/workflows/ci.yml` atau satukan
    skrip lint, setelah temuan nomor 2 dirapikan.
-2. **Konfigurasi ESLint backend memuat impor ganda.** `@eslint/js`
-   diimpor sebagai `js` dan `pluginJs`, dan rekomendasi
-   `typescript-eslint` disebar dua kali di akhir berkas. Tindak lanjut:
-   rapikan `backend/eslint.config.js` agar tiap rekomendasi hanya
-   dimuat sekali, lalu buktikan dengan log `pnpm eslint` yang bersih.
+2. **Konfigurasi ESLint backend awalnya tidak dapat dimuat sama
+   sekali.** Plugin `@typescript-eslint` didefinisikan dua kali
+   (manual dan lewat rekomendasi `typescript-eslint`), `@eslint/js`
+   diimpor dua kali, dan berkas itu mengimpor paket `globals` serta
+   `typescript-eslint` yang bukan dependensi langsung backend —
+   pada instalasi bersih, ESLint berhenti dengan `ConfigError`
+   sebelum memeriksa satu baris kode pun. Konfigurasi ditulis ulang
+   pada Pull Request yang sama dengan dokumen ini: hanya memakai
+   dependensi langsung, tiap rekomendasi dimuat sekali, dan aturan
+   gaya diselaraskan dengan kode yang sudah berjalan di tim
+   (indentasi 2 spasi, operator ternary di awal baris, batas baris
+   100 karakter, `Router()` bukan konstruktor). Hasil akhirnya
+   **0 error dan 151 warning**: 85 warning JSDoc yang belum lengkap
+   dan 66 warning tanda kutip ganda, keduanya dicatat sebagai utang
+   terdokumentasi untuk dibereskan bertahap, bukan disembunyikan.
+   Pemeriksaan pertama ini juga menemukan dan memperbaiki tiga
+   masalah kode nyata: impor `AuthenticationError` yang tidak
+   terpakai, penugasan `parentTask` yang tidak pernah dibaca, dan
+   nama konstruktor `pgClientCtor` yang melanggar konvensi.
 3. **Prettier belum dipasang.** Format kode dijaga ESLint saja; bila tim
    menginginkan pemformat otomatis, tambahkan Prettier beserta aturan
    integrasinya di kedua sisi.
