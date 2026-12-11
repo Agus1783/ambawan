@@ -21,7 +21,7 @@ describe('parsePagination', () => {
   it('membatasi limit maksimal 100 (boundary case)', () => {
     assert.deepEqual(
       parsePagination({ page: '1', limit: '200' }),
-      { page: 1, limit: 200 },
+      { page: 1, limit: 100 },
     );
   });
 
