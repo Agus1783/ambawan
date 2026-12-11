@@ -31,7 +31,12 @@
 //   tanpa tombol delegasi/hapus API.
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import type { RoleName, Task, TaskStatus } from '../interfaces/types';
+import type {
+  ProjectKind,
+  RoleName,
+  Task,
+  TaskStatus,
+} from '../interfaces/types';
 import {
   PRIORITY_LABELS,
   STATUS_LABELS,
@@ -141,7 +146,9 @@ export function TaskDetailPage({
   role,
   isApiTask,
   currentUserId,
+  projectKind = null,
   onBack,
+  backLabel = '← Kembali ke Daftar',
   onUpdateStatus,
   onDeleteTask,
   onDelegateTask,
@@ -154,7 +161,13 @@ export function TaskDetailPage({
   role: RoleName;
   isApiTask: boolean;
   currentUserId: string;
+  /** Jenis project task ini (v1.2 langkah 3): bagian delegasi hanya
+      tampil untuk project TEAM; null bila dibuka dari Daftar Tugas
+      global dan jenisnya tidak diketahui. */
+  projectKind?: ProjectKind | null;
   onBack: () => void;
+  /** Label tombol kembali; '← Kembali ke Project' bila task dibuka dari dalam project (v1.2). */
+  backLabel?: string;
   onUpdateStatus: (id: string, status: TaskStatus) => Promise<void>;
   onDeleteTask: (id: string) => Promise<void>;
   onDelegateTask: (id: string, input: DelegateTaskInput) => Promise<void>;
@@ -701,7 +714,7 @@ export function TaskDetailPage({
   return (
     <div className={stackClass}>
       <div className={rowClass}>
-        <button type="button" className={btnClass} onClick={onBack}>← Kembali ke Daftar</button>
+        <button type="button" className={btnClass} onClick={onBack}>{backLabel}</button>
         {isApiTask && CAN_DELETE_TASK.includes(role) && (
           <button
             type="button"
@@ -877,9 +890,11 @@ export function TaskDetailPage({
         </div>
       </div>
 
-      {isApiTask && CAN_DELEGATE_TASK.includes(role) && (
-        <div className={cardClass}>
-          <h3 className={sectionTitleClass}>Delegasikan Tugas</h3>
+      {isApiTask &&
+        CAN_DELEGATE_TASK.includes(role) &&
+        projectKind === 'TEAM' && (
+          <div className={cardClass}>
+            <h3 className={sectionTitleClass}>Delegasikan Tugas</h3>
           <p className={sectionLabelClass}>
             Delegasi ke satu user atau satu divisi dari workspace aktif.
           </p>

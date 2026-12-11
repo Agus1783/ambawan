@@ -13,7 +13,7 @@
 // diambil dari daftar project/anggota API yang dimuat halaman ini
 // (diteruskan ke TaskTable); task mock tetap memakai lookup lama.
 import { useEffect, useState } from 'react';
-import type { RoleName, Task } from '../interfaces/types';
+import type { ProjectKind, RoleName, Task } from '../interfaces/types';
 import api, {
   pesanErrorApi,
   taskFromApiTask,
@@ -46,7 +46,10 @@ export function TasksPage({
 }: {
   activeWorkspace: Workspace | null;
   role: RoleName;
-  onSelectTask: (id: string) => void;
+  /** `kind` dicari dari daftar project (v1.2 langkah 3): supaya bagian
+      delegasi di Detail Tugas tetap tampil benar untuk project TEAM
+      walau task dibuka dari Daftar Tugas global. */
+  onSelectTask: (id: string, kind?: ProjectKind) => void;
 }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -231,7 +234,13 @@ export function TasksPage({
             tasks={filter.pageItems}
             projects={projects}
             members={members}
-            onSelectTask={onSelectTask}
+            onSelectTask={(id) => {
+              const task = tasks.find((t) => t.id === id);
+              const kind = task
+                ? projects.find((p) => p.id === task.projectId)?.kind
+                : undefined;
+              onSelectTask(id, kind);
+            }}
           />
 
           <TaskPagination

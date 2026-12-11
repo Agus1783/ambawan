@@ -4,7 +4,7 @@ export interface NavItem {
   label: string
 }
 
-export type PageId = 'dashboard' | 'projects' | 'tasks' | 'taskDetail' | 'delegation' | 'organization' | 'myTasks' | 'workspace' | 'login' | 'register';
+export type PageId = 'dashboard' | 'projects' | 'projectDetail' | 'tasks' | 'taskDetail' | 'delegation' | 'organization' | 'myTasks' | 'workspace' | 'login' | 'register';
 
 export type RoleName = 'ADMIN' | 'OWNER' | 'MANAGER' | 'DIVISION_LEADER' | 'MEMBER';
 
@@ -39,6 +39,9 @@ export interface Project {
   description: string;
   deadline: string;
 }
+
+/** Jenis project (v1.2): INDIVIDUAL = satu orang, TEAM = tim proyek. */
+export type ProjectKind = 'INDIVIDUAL' | 'TEAM';
 
 export interface Task {
   id: string;

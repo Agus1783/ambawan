@@ -1,5 +1,6 @@
 import type {
   Priority,
+  ProjectKind,
   Task,
   TaskStatus,
 } from '../interfaces/types';
@@ -80,6 +81,8 @@ export interface ProjectBase {
   owner_id: string;
   industry_id: string | null;
   project_template_id: string | null;
+  /** Jenis project (v1.2 langkah 0): dikirim backend; lama bisa kosong. */
+  kind?: ProjectKind;
 }
 
 /** Project dari daftar (GET /projects): membawa jumlah tugas. */
