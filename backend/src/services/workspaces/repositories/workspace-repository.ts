@@ -12,9 +12,12 @@ export type IndustryRow = Scalars<Models.public_Industries>;
 export type WorkspaceUserRow = Scalars<Models.public_Users>;
 
 /** Tipe klien ORM — dipakai agar repository bisa berjalan di dalam
- *  transaksi (`tx.orm`) maupun langsung (`db.orm`). */
+ * transaksi (`tx.orm`) maupun langsung (`db.orm`). */
 export type OrmClient = typeof db.orm;
 
+/**
+ *
+ */
 function membershipsFiltered(
   workspaceId: string,
   opts: { roleId?: string | undefined; userIds?: string[] | undefined },

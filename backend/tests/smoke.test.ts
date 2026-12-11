@@ -9,19 +9,19 @@ import { describe, it, before, after } from 'node:test';
  *
  * Dua tingkat:
  * - Tier A (selalu jalan, tanpa database): health, envelope 404,
- *   auth 401/422, katalog izin (statis, tanpa DB), dan perilaku
- *   endpoint yang butuh DB saat DB tidak terjangkau (500 envelope).
+ * auth 401/422, katalog izin (statis, tanpa DB), dan perilaku
+ * endpoint yang butuh DB saat DB tidak terjangkau (500 envelope).
  * - Tier B (isolasi workspace, butuh database): hanya jalan bila
- *   `DATABASE_URL` terjangkau DAN `SMOKE_TEST_WITH_DB=1`.
- *   Sengaja opt-in supaya `pnpm test` di laptop dev tidak pernah
- *   menulis ke database dev tanpa diminta. Di CI, Tier B jalan
- *   bila job backend menyediakan Postgres + skema v2.1.
+ * `DATABASE_URL` terjangkau DAN `SMOKE_TEST_WITH_DB=1`.
+ * Sengaja opt-in supaya `pnpm test` di laptop dev tidak pernah
+ * menulis ke database dev tanpa diminta. Di CI, Tier B jalan
+ * bila job backend menyediakan Postgres + skema v2.1.
  *
  * Env yang dipakai (diisi default uji bila kosong):
  * - ACCESS_TOKEN_KEY / REFRESH_TOKEN_KEY — untuk mencetak JWT uji.
  * - DATABASE_URL — bila kosong dan tidak ada `.env`, diarahkan ke
- *   port 1 (connection refused instan) supaya kegagalan DB cepat
- *   dan deterministik, bukan menggantung.
+ * port 1 (connection refused instan) supaya kegagalan DB cepat
+ * dan deterministik, bukan menggantung.
  */
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -45,6 +45,9 @@ interface Envelope {
   error?: { code: string; details: unknown };
 }
 
+/**
+ *
+ */
 async function req(
   path: string,
   init: RequestInit = {},
@@ -63,10 +66,16 @@ async function req(
   return { status: res.status, body };
 }
 
+/**
+ *
+ */
 function authHeaders(token: string): Record<string, string> {
   return { authorization: `Bearer ${token}` };
 }
 
+/**
+ *
+ */
 function assertErrorEnvelope(
   body: Envelope,
   code: string,
@@ -277,6 +286,9 @@ describe('smoke test HTTP', () => {
     let workspaceA = '';
     let workspaceB = '';
 
+    /**
+     *
+     */
     async function registerAndLogin(
       email: string,
     ): Promise<{ userId: string; token: string }> {

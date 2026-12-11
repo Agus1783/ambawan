@@ -11,6 +11,9 @@ import type {
   UpdateTaskStatusInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function requireUserId(req: Request): string {
   const userId = req.user?.id;
   if (!userId) {
@@ -19,6 +22,9 @@ function requireUserId(req: Request): string {
   return userId;
 }
 
+/**
+ *
+ */
 function requireTaskId(req: Request): string {
   const taskId = paramValue(req, 'id');
   if (!taskId) {
@@ -27,6 +33,9 @@ function requireTaskId(req: Request): string {
   return taskId;
 }
 
+/**
+ *
+ */
 function optionalQueryParam(
   req: Request,
   name: string,

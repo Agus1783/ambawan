@@ -18,11 +18,14 @@ export type ProjectMembershipRow = Scalars<Models.public_ProjectMembers>;
 export type OrmClient = typeof db.orm;
 
 /** `TimestamptzString` juga branded seperti `Varchar` — string ISO
- *  biasa harus di-cast sebelum dipakai di `.create()`. */
+ * biasa harus di-cast sebelum dipakai di `.create()`. */
 export function timestamptz(value: string): TimestamptzString {
   return value as TimestamptzString;
 }
 
+/**
+ *
+ */
 function invitationsFiltered(
   workspaceId: string,
   opts: { status?: string | undefined },

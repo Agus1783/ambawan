@@ -9,6 +9,9 @@ import type {
   UpdateRoleInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function requireWorkspaceId(req: Request): string {
   const workspaceId = paramValue(req, 'id');
   if (!workspaceId) {
@@ -17,6 +20,9 @@ function requireWorkspaceId(req: Request): string {
   return workspaceId;
 }
 
+/**
+ *
+ */
 function requireRoleId(req: Request): string {
   const roleId = paramValue(req, 'roleId');
   if (!roleId) {

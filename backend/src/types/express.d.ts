@@ -3,15 +3,15 @@
  * - `req.user` diisi middleware auth (ID user dari JWT).
  * - `req.validated` diisi middleware validate (hasil parse Zod).
  * - `req.workspace` diisi middleware authorize (workspace aktif
- *   beserta role dan izin pemanggil di workspace tersebut).
+ * beserta role dan izin pemanggil di workspace tersebut).
  * - `req.project` diisi middleware authorizeProject (proyek aktif
- *   beserta role dan izin pemanggil DI PROYEK tersebut).
- *   `req.workspace` hanya diisi bila pemanggil juga anggota
- *   workspace; anggota proyek saja (bukan anggota workspace)
- *   tidak mendapat `req.workspace`.
+ * beserta role dan izin pemanggil DI PROYEK tersebut).
+ * `req.workspace` hanya diisi bila pemanggil juga anggota
+ * workspace; anggota proyek saja (bukan anggota workspace)
+ * tidak mendapat `req.workspace`.
  * - `req.task` diisi middleware authorizeTask (task aktif).
- *   `req.workspace` hanya diisi bila pemanggil anggota workspace
- *   pemilik task; anggota proyek saja tidak mendapatnya.
+ * `req.workspace` hanya diisi bila pemanggil anggota workspace
+ * pemilik task; anggota proyek saja tidak mendapatnya.
  */
 declare global {
   namespace Express {

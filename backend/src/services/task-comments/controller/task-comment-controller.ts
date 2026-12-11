@@ -6,6 +6,9 @@ import { successResponse } from '../../../utils/response';
 import { parsePagination } from '../../../utils/pagination';
 import type { CreateCommentInput } from '../validator/schema';
 
+/**
+ *
+ */
 function requireUserId(req: Request): string {
   const userId = req.user?.id;
   if (!userId) {

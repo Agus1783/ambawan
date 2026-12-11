@@ -10,6 +10,9 @@ import type {
   UpdateTaskTemplateInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function requireUserId(req: Request): string {
   const userId = req.user?.id;
   if (!userId) {
@@ -18,6 +21,9 @@ function requireUserId(req: Request): string {
   return userId;
 }
 
+/**
+ *
+ */
 function requireWorkspaceId(req: Request): string {
   const workspaceId = paramValue(req, 'id');
   if (!workspaceId) {
@@ -26,6 +32,9 @@ function requireWorkspaceId(req: Request): string {
   return workspaceId;
 }
 
+/**
+ *
+ */
 function requireTemplateId(req: Request): string {
   const templateId = paramValue(req, 'templateId');
   if (!templateId) {
@@ -34,6 +43,9 @@ function requireTemplateId(req: Request): string {
   return templateId;
 }
 
+/**
+ *
+ */
 function requireTaskTemplateId(req: Request): string {
   const taskTemplateId = paramValue(req, 'taskTemplateId');
   if (!taskTemplateId) {

@@ -14,6 +14,9 @@ export type DivisionMembershipRow =
 
 export type OrmClient = typeof db.orm;
 
+/**
+ *
+ */
 function divisionsFiltered(
   workspaceId: string,
   opts: { search?: string | undefined },

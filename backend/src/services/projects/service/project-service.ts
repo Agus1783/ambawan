@@ -16,6 +16,9 @@ import type {
   UpdateProjectInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function toProject(project: ProjectRow) {
   return {
     id: project.id,
@@ -30,6 +33,9 @@ function toProject(project: ProjectRow) {
   };
 }
 
+/**
+ *
+ */
 function toTask(task: {
   id: string;
   title: string;
@@ -54,6 +60,9 @@ function toTask(task: {
   };
 }
 
+/**
+ *
+ */
 async function loadProject(projectId: string) {
   const project = await ProjectRepository.findById(projectId);
   if (!project) {

@@ -3,6 +3,9 @@ import { TokenManager } from '../utils/token-manager';
 import { AuthenticationError } from '../exceptions/index';
 
 
+/**
+ *
+ */
 export function authenticateToken(
   req: Request,
   _res: Response,

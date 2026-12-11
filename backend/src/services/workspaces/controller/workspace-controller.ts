@@ -10,6 +10,9 @@ import type {
   UpdateWorkspaceInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function requireUserId(req: Request): string {
   const userId = req.user?.id;
   if (!userId) {
@@ -18,6 +21,9 @@ function requireUserId(req: Request): string {
   return userId;
 }
 
+/**
+ *
+ */
 function requireWorkspaceId(req: Request): string {
   const workspaceId = paramValue(req, 'id');
   if (!workspaceId) {

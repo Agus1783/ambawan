@@ -14,6 +14,9 @@ import type {
   UpdateTaskTemplateInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function toProjectTemplate(template: ProjectTemplateRow) {
   return {
     id: template.id,
@@ -25,6 +28,9 @@ function toProjectTemplate(template: ProjectTemplateRow) {
   };
 }
 
+/**
+ *
+ */
 function toTaskTemplate(task: TaskTemplateRow) {
   return {
     id: task.id,
@@ -60,6 +66,9 @@ async function loadTemplateForWorkspace(
   return template;
 }
 
+/**
+ *
+ */
 function forbidSystemTemplate(template: ProjectTemplateRow) {
   if (template.workspaceId === null) {
     throw new AuthorizationError(
@@ -69,6 +78,9 @@ function forbidSystemTemplate(template: ProjectTemplateRow) {
   }
 }
 
+/**
+ *
+ */
 async function loadTaskTemplate(
   templateId: string,
   taskTemplateId: string,

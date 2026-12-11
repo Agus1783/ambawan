@@ -130,6 +130,9 @@ const SYSTEM_ROLES: ReadonlyArray<{
   },
 ];
 
+/**
+ *
+ */
 export async function seedSystemData(): Promise<{
   industries: number;
   roles: number;

@@ -1,7 +1,10 @@
-import jwt from "jsonwebtoken";
-import type { JwtPayload } from "jsonwebtoken";
-import { AuthenticationError } from "../exceptions/index";
+import jwt from 'jsonwebtoken';
+import type { JwtPayload } from 'jsonwebtoken';
+import { AuthenticationError } from '../exceptions/index';
 
+/**
+ *
+ */
 function getEnv(key: string): string {
   const value = process.env[key];
   if (!value) {
@@ -16,14 +19,14 @@ export interface AccessTokenPayload {
 
 export const TokenManager = {
   generateAccessToken(payload: AccessTokenPayload): string {
-    return jwt.sign(payload, getEnv("ACCESS_TOKEN_KEY"), {
-      expiresIn: "1h",
+    return jwt.sign(payload, getEnv('ACCESS_TOKEN_KEY'), {
+      expiresIn: '1h',
     });
   },
 
   generateRefreshToken(payload: AccessTokenPayload): string {
-    return jwt.sign(payload, getEnv("REFRESH_TOKEN_KEY"), {
-      expiresIn: "7d",
+    return jwt.sign(payload, getEnv('REFRESH_TOKEN_KEY'), {
+      expiresIn: '7d',
     });
   },
 
@@ -31,14 +34,14 @@ export const TokenManager = {
     try {
       const decoded = jwt.verify(
         token,
-        getEnv("ACCESS_TOKEN_KEY"),
+        getEnv('ACCESS_TOKEN_KEY'),
       ) as JwtPayload;
-      if (typeof decoded.sub !== "string") {
-        throw new Error("Payload token tidak valid");
+      if (typeof decoded.sub !== 'string') {
+        throw new Error('Payload token tidak valid');
       }
       return { sub: decoded.sub };
     } catch {
-      throw new AuthenticationError("Access token tidak valid");
+      throw new AuthenticationError('Access token tidak valid');
     }
   },
 
@@ -46,14 +49,14 @@ export const TokenManager = {
     try {
       const decoded = jwt.verify(
         token,
-        getEnv("REFRESH_TOKEN_KEY"),
+        getEnv('REFRESH_TOKEN_KEY'),
       ) as JwtPayload;
-      if (typeof decoded.sub !== "string") {
-        throw new Error("Payload token tidak valid");
+      if (typeof decoded.sub !== 'string') {
+        throw new Error('Payload token tidak valid');
       }
       return { sub: decoded.sub };
     } catch {
-      throw new AuthenticationError("Refresh token tidak valid");
+      throw new AuthenticationError('Refresh token tidak valid');
     }
   },
 };

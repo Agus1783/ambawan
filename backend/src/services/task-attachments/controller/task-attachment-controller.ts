@@ -7,6 +7,9 @@ import {
 import { paramValue } from '../../../middlewares/authorize';
 import { successResponse } from '../../../utils/response';
 
+/**
+ *
+ */
 function requireUserId(req: Request): string {
   const userId = req.user?.id;
   if (!userId) {

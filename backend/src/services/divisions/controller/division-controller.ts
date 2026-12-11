@@ -10,6 +10,9 @@ import type {
   UpdateDivisionInput,
 } from '../validator/schema';
 
+/**
+ *
+ */
 function requireUserId(req: Request): string {
   const userId = req.user?.id;
   if (!userId) {
@@ -18,6 +21,9 @@ function requireUserId(req: Request): string {
   return userId;
 }
 
+/**
+ *
+ */
 function requireDivisionId(req: Request): string {
   const divisionId = paramValue(req, 'id');
   if (!divisionId) {
