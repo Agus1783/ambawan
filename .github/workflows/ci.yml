@@ -75,6 +75,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm eslint
       - run: pnpm test
+      - run: pnpm build
 
   # Job 4: KUNCI UNTUK BRANCH PROTECTION — selalu jalan, satu-satunya check yang diwajibkan
   pipeline-gate:
