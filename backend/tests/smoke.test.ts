@@ -321,6 +321,8 @@ describe('smoke test HTTP', () => {
       assert.equal(typeof result.industries, 'number');
       assert.equal(typeof result.roles, 'number');
       assert.equal(typeof result.permissions, 'number');
+      assert.equal(typeof result.templates, 'number');
+      assert.equal(typeof result.taskTemplates, 'number');
     });
 
     it('dua user terdaftar, masing-masing login dan dapat token', async (t) => {
