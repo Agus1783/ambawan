@@ -362,6 +362,7 @@ function App() {
               <ProjectsPage
                 activeWorkspace={activeWorkspace}
                 canManageProjects={role === "OWNER" || role === "MANAGER"}
+                onOpenProject={(id) => navigate('projectDetail', id)}
               />
             )}
             {page === "projectDetail" && (
