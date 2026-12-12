@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
-import { authorizeProject } from '../../../middlewares/authorize-project';
-import { ProjectController } from '../controller/project-controller';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { authorizeProject } from '../../../middlewares/authorize-project.js';
+import { ProjectController } from '../controller/project-controller.js';
 import {
   CreateProjectSchema,
   UpdateProjectSchema,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 const router: Router = Router();
 

@@ -4,9 +4,9 @@ import type { Application } from 'express';
 import path from 'node:path';
 import cors from 'cors';
 import helmet from 'helmet';
-import routes from '../routes/index';
-import ErrorHandler from '../middlewares/error';
-import { errorResponse } from '../utils/response';
+import routes from '../routes/index.js';
+import ErrorHandler from '../middlewares/error.js';
+import { errorResponse } from '../utils/response.js';
 
 const app: Application = express();
 

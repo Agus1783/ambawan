@@ -1,21 +1,21 @@
 import { nanoid } from 'nanoid';
-import { db } from '../../../../prisma/db';
-import { InvitationRepository } from '../repositories/invitation-repository';
+import { db } from '../../../../prisma/db.js';
+import { InvitationRepository } from '../repositories/invitation-repository.js';
 import type {
   InvitationRoleRow,
   InvitationRow,
-} from '../repositories/invitation-repository';
-import { checkWorkspacePermission } from '../../../middlewares/authorize';
+} from '../repositories/invitation-repository.js';
+import { checkWorkspacePermission } from '../../../middlewares/authorize.js';
 import {
   AuthorizationError,
   BadRequestError,
   ClientError,
   InvariantError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
-import { sendInvitationEmailBestEffort } from '../../../utils/mailer';
-import type { CreateInvitationInput } from '../validator/schema';
+} from '../../../exceptions/index.js';
+import { buildPaginationMeta, offsetOf } from '../../../utils/pagination.js';
+import { sendInvitationEmailBestEffort } from '../../../utils/mailer.js';
+import type { CreateInvitationInput } from '../validator/schema.js';
 
 /** Masa berlaku undangan: 7 hari (spec §11, keputusan PRD §13.4). */
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;

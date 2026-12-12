@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
-import { IndustryService } from '../service/industry-service';
-import { AuthenticationError } from '../../../exceptions/index';
-import { paramValue } from '../../../middlewares/authorize';
-import { successResponse } from '../../../utils/response';
-import { parsePagination } from '../../../utils/pagination';
-import type { CreateIndustryInput } from '../validator/schema';
+import { IndustryService } from '../service/industry-service.js';
+import { AuthenticationError } from '../../../exceptions/index.js';
+import { paramValue } from '../../../middlewares/authorize.js';
+import { successResponse } from '../../../utils/response.js';
+import { parsePagination } from '../../../utils/pagination.js';
+import type { CreateIndustryInput } from '../validator/schema.js';
 
 /**
  * Controller industri (spec v2 §9).

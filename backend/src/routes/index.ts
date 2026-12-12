@@ -1,17 +1,17 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { successResponse } from '../utils/response';
-import { authenticateToken } from '../middlewares/auth';
-import authRoutes from '../services/authentications/routes/index';
-import workspaceRoutes from '../services/workspaces/routes/index';
-import industryRoutes from '../services/industries/routes/index';
-import invitationRoutes from '../services/invitations/routes/index';
-import divisionRoutes from '../services/divisions/routes/index';
-import projectRoutes from '../services/projects/routes/index';
-import taskRoutes from '../services/tasks/routes/index';
-import userRoutes from '../services/users/routes/index';
-import dashboardRoutes from '../services/dashboard/routes/index';
-import { RoleController } from '../services/roles/controller/role-controller';
+import { successResponse } from '../utils/response.js';
+import { authenticateToken } from '../middlewares/auth.js';
+import authRoutes from '../services/authentications/routes/index.js';
+import workspaceRoutes from '../services/workspaces/routes/index.js';
+import industryRoutes from '../services/industries/routes/index.js';
+import invitationRoutes from '../services/invitations/routes/index.js';
+import divisionRoutes from '../services/divisions/routes/index.js';
+import projectRoutes from '../services/projects/routes/index.js';
+import taskRoutes from '../services/tasks/routes/index.js';
+import userRoutes from '../services/users/routes/index.js';
+import dashboardRoutes from '../services/dashboard/routes/index.js';
+import { RoleController } from '../services/roles/controller/role-controller.js';
 
 const router: Router = Router();
 

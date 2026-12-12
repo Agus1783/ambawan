@@ -1,27 +1,27 @@
-import { db } from '../../../../prisma/db';
-import { TaskRepository } from '../repositories/task-repository';
+import { db } from '../../../../prisma/db.js';
+import { TaskRepository } from '../repositories/task-repository.js';
 import type {
   TaskDivisionRow,
   TaskRow,
   TaskUserRow,
-} from '../repositories/task-repository';
+} from '../repositories/task-repository.js';
 import type { Varchar } from '@prisma/orm-postgres/target/codec-types';
-import { TaskHistoryRepository } from '../../task-history/repositories/task-history-repository';
+import { TaskHistoryRepository } from '../../task-history/repositories/task-history-repository.js';
 import {
   checkWorkspacePermission,
   getWorkspaceMembershipWithPermissions,
-} from '../../../middlewares/authorize';
+} from '../../../middlewares/authorize.js';
 import {
   ClientError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
-import { invalidateCache } from '../../../utils/cache';
+} from '../../../exceptions/index.js';
+import { buildPaginationMeta, offsetOf } from '../../../utils/pagination.js';
+import { invalidateCache } from '../../../utils/cache.js';
 import type {
   CreateTaskInput,
   DelegateTaskInput,
   UpdateTaskInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 export const TASK_STATUSES = [
   'BACKLOG',

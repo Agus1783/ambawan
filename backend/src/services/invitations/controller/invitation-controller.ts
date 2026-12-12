@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
-import { InvitationService } from '../service/invitation-service';
-import { AuthenticationError } from '../../../exceptions/index';
-import { paramValue } from '../../../middlewares/authorize';
-import { successResponse } from '../../../utils/response';
-import { parsePagination } from '../../../utils/pagination';
-import type { CreateInvitationInput } from '../validator/schema';
+import { InvitationService } from '../service/invitation-service.js';
+import { AuthenticationError } from '../../../exceptions/index.js';
+import { paramValue } from '../../../middlewares/authorize.js';
+import { successResponse } from '../../../utils/response.js';
+import { parsePagination } from '../../../utils/pagination.js';
+import type { CreateInvitationInput } from '../validator/schema.js';
 
 /**
  *

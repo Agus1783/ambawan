@@ -1,10 +1,10 @@
 import type { Varchar } from '@prisma/orm-postgres/target/codec-types';
-import { checkWorkspacePermission } from '../../../middlewares/authorize';
-import { NotFoundError } from '../../../exceptions/index';
-import { DashboardRepository } from '../repositories/dashboard-repository';
-import type { DashboardTaskRow } from '../repositories/dashboard-repository';
-import { TASK_STATUSES } from '../../tasks/service/task-service';
-import { CACHE_TTL, getOrSet } from '../../../utils/cache';
+import { checkWorkspacePermission } from '../../../middlewares/authorize.js';
+import { NotFoundError } from '../../../exceptions/index.js';
+import { DashboardRepository } from '../repositories/dashboard-repository.js';
+import type { DashboardTaskRow } from '../repositories/dashboard-repository.js';
+import { TASK_STATUSES } from '../../tasks/service/task-service.js';
+import { CACHE_TTL, getOrSet } from '../../../utils/cache.js';
 
 export const TASK_PRIORITIES = ['P1', 'P2', 'P3'] as const;
 

@@ -1,4 +1,4 @@
-import ClientError from './client-error';
+import ClientError from './client-error.js';
 
 class NotFoundError extends ClientError {
   constructor(message: string, code = 'NOT_FOUND') {

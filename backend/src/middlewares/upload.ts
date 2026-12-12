@@ -1,5 +1,5 @@
 import multer from 'multer';
-import { ClientError } from '../exceptions/index';
+import { ClientError } from '../exceptions/index.js';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 

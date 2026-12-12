@@ -1,11 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
-import { db } from '../../prisma/db';
+import { db } from '../../prisma/db.js';
 import {
   AuthenticationError,
   AuthorizationError,
   NotFoundError,
-} from '../exceptions/index';
-import { varchar } from '../utils/varchar';
+} from '../exceptions/index.js';
+import { varchar } from '../utils/varchar.js';
 
 /** Ambil satu nilai param route (Express 5 mengetiknya string | string[]). */
 export function paramValue(
