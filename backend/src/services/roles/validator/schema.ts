@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PERMISSION_SET } from '../../../utils/permissions';
+import { PERMISSION_SET } from '../../../utils/permissions.js';
 
 const permissionsSchema = z
   .array(z.string())

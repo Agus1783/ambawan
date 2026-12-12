@@ -1,11 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
-import { TaskAttachmentService } from '../service/task-attachment-service';
+import { TaskAttachmentService } from '../service/task-attachment-service.js';
 import {
   AuthenticationError,
   ClientError,
-} from '../../../exceptions/index';
-import { paramValue } from '../../../middlewares/authorize';
-import { successResponse } from '../../../utils/response';
+} from '../../../exceptions/index.js';
+import { paramValue } from '../../../middlewares/authorize.js';
+import { successResponse } from '../../../utils/response.js';
 
 /**
  *

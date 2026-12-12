@@ -1,17 +1,17 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
-import { authorize } from '../../../middlewares/authorize';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { authorize } from '../../../middlewares/authorize.js';
 import {
   CreateWorkspaceSchema,
   UpdateMemberRoleSchema,
   UpdateWorkspaceSchema,
-} from '../validator/schema';
-import { WorkspaceController } from '../controller/workspace-controller';
-import { InvitationController } from '../../invitations/controller/invitation-controller';
-import { CreateInvitationSchema } from '../../invitations/validator/schema';
-import roleRoutes from '../../roles/routes/index';
-import projectTemplateRoutes from '../../project-templates/routes/index';
+} from '../validator/schema.js';
+import { WorkspaceController } from '../controller/workspace-controller.js';
+import { InvitationController } from '../../invitations/controller/invitation-controller.js';
+import { CreateInvitationSchema } from '../../invitations/validator/schema.js';
+import roleRoutes from '../../roles/routes/index.js';
+import projectTemplateRoutes from '../../project-templates/routes/index.js';
 
 const router: Router = Router();
 

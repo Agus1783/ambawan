@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
-import { db } from '../../prisma/db';
-import { varchar } from './varchar';
-import { PERMISSION_CATALOG } from './permissions';
+import { db } from '../../prisma/db.js';
+import { varchar } from './varchar.js';
+import { PERMISSION_CATALOG } from './permissions.js';
 
 /**
  * Seed data sistem (spec v2 §2.1, §2.2 + skema §18):

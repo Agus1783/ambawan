@@ -3,7 +3,7 @@
  * (Juga dijalankan otomatis saat server boot — lihat src/server.ts.)
  * Idempotent: baris yang sudah ada dilewati.
  */
-import { seedSystemData } from '../src/utils/seed';
+import { seedSystemData } from '../src/utils/seed.js';
 
 seedSystemData()
   .then((result) => {

@@ -1,13 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
-import { RoleService } from '../service/role-service';
-import { AuthenticationError } from '../../../exceptions/index';
-import { paramValue } from '../../../middlewares/authorize';
-import { successResponse } from '../../../utils/response';
-import { CACHE_TTL, getOrSet } from '../../../utils/cache';
+import { RoleService } from '../service/role-service.js';
+import { AuthenticationError } from '../../../exceptions/index.js';
+import { paramValue } from '../../../middlewares/authorize.js';
+import { successResponse } from '../../../utils/response.js';
+import { CACHE_TTL, getOrSet } from '../../../utils/cache.js';
 import type {
   CreateRoleInput,
   UpdateRoleInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *

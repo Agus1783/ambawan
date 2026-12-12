@@ -1,4 +1,4 @@
-import { TaskHistoryRepository } from '../repositories/task-history-repository';
+import { TaskHistoryRepository } from '../repositories/task-history-repository.js';
 
 export const TaskHistoryService = {
   async listTaskHistory(taskId: string) {

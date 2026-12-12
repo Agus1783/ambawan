@@ -1,18 +1,18 @@
-import { ProjectTemplateRepository } from '../repositories/project-template-repository';
+import { ProjectTemplateRepository } from '../repositories/project-template-repository.js';
 import type {
   ProjectTemplateRow,
   TaskTemplateRow,
-} from '../repositories/project-template-repository';
+} from '../repositories/project-template-repository.js';
 import {
   AuthorizationError,
   NotFoundError,
-} from '../../../exceptions/index';
+} from '../../../exceptions/index.js';
 import type {
   CreateProjectTemplateInput,
   CreateTaskTemplateInput,
   UpdateProjectTemplateInput,
   UpdateTaskTemplateInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *

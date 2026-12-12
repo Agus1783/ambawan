@@ -1,16 +1,16 @@
-import { db } from '../../../../prisma/db';
-import { TaskCommentRepository } from '../repositories/task-comment-repository';
-import type { TaskCommentRow } from '../repositories/task-comment-repository';
-import { TaskHistoryRepository } from '../../task-history/repositories/task-history-repository';
+import { db } from '../../../../prisma/db.js';
+import { TaskCommentRepository } from '../repositories/task-comment-repository.js';
+import type { TaskCommentRow } from '../repositories/task-comment-repository.js';
+import { TaskHistoryRepository } from '../../task-history/repositories/task-history-repository.js';
 import {
   assertTaskPermission,
   loadTask,
-} from '../../../middlewares/authorize-task';
+} from '../../../middlewares/authorize-task.js';
 import {
   AuthorizationError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
+} from '../../../exceptions/index.js';
+import { buildPaginationMeta, offsetOf } from '../../../utils/pagination.js';
 
 /**
  *

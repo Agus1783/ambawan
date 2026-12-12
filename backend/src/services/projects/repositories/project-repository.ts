@@ -3,10 +3,10 @@ import { and, or } from '@prisma/orm-postgres/orm-client';
 import type { TimestamptzString } from '@prisma/orm-postgres/target/codec-types';
 import type { Varchar } from '@prisma/orm-postgres/target/codec-types';
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
-import { varchar } from '../../../utils/varchar';
-import { timestamptz } from '../../invitations/repositories/invitation-repository';
+import type { Models } from '../../../../prisma/contract.js';
+import { db } from '../../../../prisma/db.js';
+import { varchar } from '../../../utils/varchar.js';
+import { timestamptz } from '../../invitations/repositories/invitation-repository.js';
 
 export type ProjectRow = Scalars<Models.public_Projects>;
 export type ProjectUserRow = Scalars<Models.public_Users>;

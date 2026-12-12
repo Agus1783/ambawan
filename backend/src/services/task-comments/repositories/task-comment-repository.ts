@@ -1,8 +1,8 @@
 import { nanoid } from 'nanoid';
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
-import { varchar } from '../../../utils/varchar';
+import type { Models } from '../../../../prisma/contract.js';
+import { db } from '../../../../prisma/db.js';
+import { varchar } from '../../../utils/varchar.js';
 
 export type TaskCommentRow = Scalars<Models.public_TaskComments>;
 export type CommentUserRow = Scalars<Models.public_Users>;

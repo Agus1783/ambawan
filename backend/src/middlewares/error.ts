@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { ZodError } from 'zod';
-import { ClientError } from '../exceptions/index';
-import { errorResponse } from '../utils/response';
+import { ClientError } from '../exceptions/index.js';
+import { errorResponse } from '../utils/response.js';
 
 /**
  *

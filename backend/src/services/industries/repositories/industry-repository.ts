@@ -1,9 +1,9 @@
 import { nanoid } from 'nanoid';
 import { or } from '@prisma/orm-postgres/orm-client';
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
-import { varchar } from '../../../utils/varchar';
+import type { Models } from '../../../../prisma/contract.js';
+import { db } from '../../../../prisma/db.js';
+import { varchar } from '../../../utils/varchar.js';
 
 export type IndustryRow = Scalars<Models.public_Industries>;
 export type ProjectTemplateRow = Scalars<Models.public_ProjectTemplates>;

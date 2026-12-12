@@ -1,9 +1,9 @@
-import { UserRepository } from '../repositories/user-repository';
-import { getRolePermissions } from '../../../middlewares/authorize';
+import { UserRepository } from '../repositories/user-repository.js';
+import { getRolePermissions } from '../../../middlewares/authorize.js';
 import {
   AuthorizationError,
   NotFoundError,
-} from '../../../exceptions/index';
+} from '../../../exceptions/index.js';
 
 /**
  * Detail user (spec v2 §7.1). Pemanggil dan user yang dituju

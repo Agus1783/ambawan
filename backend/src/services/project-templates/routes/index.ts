@@ -1,14 +1,14 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
-import { authorize } from '../../../middlewares/authorize';
-import { ProjectTemplateController } from '../controller/project-template-controller';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { authorize } from '../../../middlewares/authorize.js';
+import { ProjectTemplateController } from '../controller/project-template-controller.js';
 import {
   CreateProjectTemplateSchema,
   CreateTaskTemplateSchema,
   UpdateProjectTemplateSchema,
   UpdateTaskTemplateSchema,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 // mergeParams: true agar :id dari parent
 // (/workspaces/:id/project-templates) terbaca di sini.

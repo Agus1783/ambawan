@@ -1,19 +1,19 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
-import { authorizeTask } from '../../../middlewares/authorize-task';
-import { uploadAttachmentFile } from '../../../middlewares/upload';
-import { TaskController } from '../controller/task-controller';
-import { TaskHistoryController } from '../../task-history/controller/task-history-controller';
-import { TaskAttachmentController } from '../../task-attachments/controller/task-attachment-controller';
-import { TaskCommentController } from '../../task-comments/controller/task-comment-controller';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { authorizeTask } from '../../../middlewares/authorize-task.js';
+import { uploadAttachmentFile } from '../../../middlewares/upload.js';
+import { TaskController } from '../controller/task-controller.js';
+import { TaskHistoryController } from '../../task-history/controller/task-history-controller.js';
+import { TaskAttachmentController } from '../../task-attachments/controller/task-attachment-controller.js';
+import { TaskCommentController } from '../../task-comments/controller/task-comment-controller.js';
 import {
   CreateTaskSchema,
   DelegateTaskSchema,
   UpdateTaskSchema,
   UpdateTaskStatusSchema,
-} from '../validator/schema';
-import { CreateCommentSchema } from '../../task-comments/validator/schema';
+} from '../validator/schema.js';
+import { CreateCommentSchema } from '../../task-comments/validator/schema.js';
 
 const router: Router = Router();
 

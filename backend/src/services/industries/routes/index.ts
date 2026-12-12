@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
-import { CreateIndustrySchema } from '../validator/schema';
-import { IndustryController } from '../controller/industry-controller';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { CreateIndustrySchema } from '../validator/schema.js';
+import { IndustryController } from '../controller/industry-controller.js';
 
 const router: Router = Router();
 

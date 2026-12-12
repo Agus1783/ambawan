@@ -1,17 +1,17 @@
-import { DivisionRepository } from '../repositories/division-repository';
-import type { DivisionRow } from '../repositories/division-repository';
-import { checkWorkspacePermission } from '../../../middlewares/authorize';
+import { DivisionRepository } from '../repositories/division-repository.js';
+import type { DivisionRow } from '../repositories/division-repository.js';
+import { checkWorkspacePermission } from '../../../middlewares/authorize.js';
 import {
   ClientError,
   InvariantError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
+} from '../../../exceptions/index.js';
+import { buildPaginationMeta, offsetOf } from '../../../utils/pagination.js';
 import type {
   CreateDivisionInput,
   SetDivisionLeaderInput,
   UpdateDivisionInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *

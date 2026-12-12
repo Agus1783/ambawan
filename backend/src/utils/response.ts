@@ -1,5 +1,5 @@
 import type { Response } from 'express';
-import type { PaginationMeta } from './pagination';
+import type { PaginationMeta } from './pagination.js';
 
 /**
  *

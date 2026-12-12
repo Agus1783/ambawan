@@ -1,8 +1,8 @@
 import { nanoid } from 'nanoid';
-import { varchar } from '../../../utils/varchar';
+import { varchar } from '../../../utils/varchar.js';
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
+import type { Models } from '../../../../prisma/contract.js';
+import { db } from '../../../../prisma/db.js';
 
 /**
  * Baris yang dikembalikan ORM untuk model-model auth:

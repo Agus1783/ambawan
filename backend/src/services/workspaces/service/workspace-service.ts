@@ -1,21 +1,21 @@
-import { db } from '../../../../prisma/db';
-import { WorkspaceRepository } from '../repositories/workspace-repository';
+import { db } from '../../../../prisma/db.js';
+import { WorkspaceRepository } from '../repositories/workspace-repository.js';
 import type {
   IndustryRow,
   WorkspaceRoleRow,
   WorkspaceRow,
-} from '../repositories/workspace-repository';
+} from '../repositories/workspace-repository.js';
 import {
   AuthorizationError,
   InvariantError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
+} from '../../../exceptions/index.js';
+import { buildPaginationMeta, offsetOf } from '../../../utils/pagination.js';
 import type {
   CreateWorkspaceInput,
   UpdateMemberRoleInput,
   UpdateWorkspaceInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *
