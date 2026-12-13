@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sidebar } from "./components/layout/Sidebar";
+import { MobileNav, Sidebar } from "./components/layout/Sidebar";
 import { Topbar } from "./components/layout/Topbar";
 import { DashboardPage } from "./pages/DashboardPage";
 import { MyTasksPage } from "./pages/MyTasksPage";
@@ -122,6 +122,14 @@ function App() {
 
   // --- Workspace (Tahap 2 langkah 2): daftar dari API + aktif tersimpan. ---
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  // User yang daftar workspace-nya sudah dimuat; loading diturunkan
+  // dari sini supaya Dashboard tidak menampilkan pesan "pilih
+  // workspace aktif dulu" selagi daftarnya masih dimuat.
+  const [workspacesLoadedFor, setWorkspacesLoadedFor] = useState<
+    string | null
+  >(null);
+  const workspacesLoading =
+    user !== null && workspacesLoadedFor !== user.id;
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(
     () => readActiveWorkspaceId(),
   );
@@ -161,6 +169,11 @@ function App() {
       .catch(() => {
         if (!cancelled) {
           setWorkspaces([]);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setWorkspacesLoadedFor(user.id);
         }
       });
     return () => {
@@ -334,7 +347,7 @@ function App() {
             onNavigate={navigate}
           />
 
-          <main className="flex flex-1 flex-col px-6 py-5 pb-10 min-w-0">
+          <main className="flex flex-1 flex-col px-6 py-5 pb-24 lg:pb-10 min-w-0">
             <Topbar
               page={page}
               theme={theme}
@@ -351,7 +364,10 @@ function App() {
             />
 
             {page === "dashboard" && (
-              <DashboardPage activeWorkspace={activeWorkspace} />
+              <DashboardPage
+                activeWorkspace={activeWorkspace}
+                workspacesLoading={workspacesLoading}
+              />
             )}
             {page === "projects" && (
               <ProjectsPage
@@ -394,7 +410,11 @@ function App() {
               />
             )}
             {page === "taskDetail" && !selectedTask && (
-              <p className="text-mk-muted">Pilih tugas dulu dari Detail Project.</p>
+              <p className="text-mk-muted">
+                {selectedTaskId
+                  ? "Memuat detail tugas..."
+                  : "Pilih tugas dulu dari Detail Project."}
+              </p>
             )}
             {page === "myTasks" && (
               <MyTasksPage
@@ -411,6 +431,8 @@ function App() {
               />
             )}
           </main>
+
+          <MobileNav page={page} role={role} onNavigate={navigate} />
         </div>
       )}
     </div>

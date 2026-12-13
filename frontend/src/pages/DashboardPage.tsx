@@ -53,8 +53,12 @@ const TASK_PRIORITIES = ['P1', 'P2', 'P3'] as const;
 
 export function DashboardPage({
   activeWorkspace,
+  workspacesLoading,
 }: {
   activeWorkspace: Workspace | null;
+  /** Daftar workspace masih dimuat di App: jangan tampilkan pesan
+      "pilih workspace aktif dulu" sebelum datanya tiba. */
+  workspacesLoading?: boolean;
 }) {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [statistics, setStatistics] =
@@ -120,8 +124,9 @@ export function DashboardPage({
       <div className={stackClass}>
         <div className={cardClass}>
           <p className={mutedClass}>
-            Pilih workspace aktif dulu di menu Workspace untuk melihat
-            dashboard.
+            {workspacesLoading
+              ? 'Memuat workspace...'
+              : 'Pilih workspace aktif dulu di menu Workspace untuk melihat dashboard.'}
           </p>
         </div>
       </div>

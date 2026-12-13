@@ -178,7 +178,7 @@ describe('api workspace & industri (langkah 2)', () => {
     vi.restoreAllMocks();
   });
 
-  it('listWorkspaces GET /workspaces mengembalikan daftar + role', async () => {
+  it('listWorkspaces GET /workspaces?limit=100 mengembalikan daftar + role', async () => {
     api.putAccessToken('tok123');
     const fetchMock = mockFetch(200, {
       success: true,
@@ -190,7 +190,7 @@ describe('api workspace & industri (langkah 2)', () => {
 
     expect(result).toEqual([workspace]);
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:3000/api/v1/workspaces',
+      'http://localhost:3000/api/v1/workspaces?limit=100',
       expect.objectContaining({
         headers: expect.objectContaining({
           Authorization: 'Bearer tok123',
@@ -265,7 +265,7 @@ describe('api workspace & industri (langkah 2)', () => {
     );
   });
 
-  it('listIndustries GET /industries', async () => {
+  it('listIndustries GET /industries?limit=100 (dropdown tidak terpotong 10)', async () => {
     const fetchMock = mockFetch(200, {
       success: true,
       message: 'Data bidang usaha berhasil diambil',
@@ -284,7 +284,7 @@ describe('api workspace & industri (langkah 2)', () => {
     expect(result).toHaveLength(1);
     expect(result[0]?.name).toBe('Software House');
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:3000/api/v1/industries',
+      'http://localhost:3000/api/v1/industries?limit=100',
       expect.anything(),
     );
   });
