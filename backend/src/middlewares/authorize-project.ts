@@ -1,16 +1,16 @@
 import type { NextFunction, Request, Response } from 'express';
-import { db } from '../../prisma/db';
+import { db } from '../../prisma/db.js';
 import {
   AuthenticationError,
   AuthorizationError,
   NotFoundError,
-} from '../exceptions/index';
-import { varchar } from '../utils/varchar';
+} from '../exceptions/index.js';
+import { varchar } from '../utils/varchar.js';
 import {
   getRolePermissions,
   getWorkspaceMembershipWithPermissions,
   paramValue,
-} from './authorize';
+} from './authorize.js';
 
 /**
  * Otorisasi per proyek (dipakai route `/projects/:id/...` di

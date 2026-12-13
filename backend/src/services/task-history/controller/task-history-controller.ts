@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
-import { TaskHistoryService } from '../service/task-history-service';
-import { AuthenticationError } from '../../../exceptions/index';
-import { paramValue } from '../../../middlewares/authorize';
-import { successResponse } from '../../../utils/response';
+import { TaskHistoryService } from '../service/task-history-service.js';
+import { AuthenticationError } from '../../../exceptions/index.js';
+import { paramValue } from '../../../middlewares/authorize.js';
+import { successResponse } from '../../../utils/response.js';
 
 /** Controller history task (spec v2 §15). */
 export const TaskHistoryController = {

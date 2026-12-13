@@ -1,8 +1,10 @@
 // Bagian undangan di halaman Organisasi (Tahap 2 langkah 8:
-// pecahan OrganizationPage).
+// pecahan OrganizationPage) dan tab Tim Proyek (v1.2 langkah 4).
 //
 // - Form undang (POST /workspaces/:id/invitations) — OWNER dan
-//   DIVISION_LEADER. Undangan berlaku 7 hari.
+//   DIVISION_LEADER. Undangan berlaku 7 hari. Bila `projectId`
+//   terisi (tab Tim Proyek), undangan hanya memberi akses ke
+//   proyek itu (project_id), bukan ke workspace.
 // - Daftar undangan + kirim ulang (POST /invitations/:id/resend):
 //   kirim ulang membuat baris baru, baris lama jadi EXPIRED.
 // Data undangan + role datang dari halaman induk; setelah aksi
@@ -46,6 +48,7 @@ const INVITATION_STATUS_CHIP: Record<InvitationStatus, string> = {
 
 export function InvitationSection({
   workspaceId,
+  projectId,
   invitations,
   roles,
   canInvite,
@@ -53,6 +56,8 @@ export function InvitationSection({
   onNotice,
 }: {
   workspaceId: string;
+  // Terisi di tab Tim Proyek: undangan khusus proyek ini.
+  projectId?: string;
   invitations: Invitation[];
   roles: WorkspaceRoleDetail[];
   canInvite: boolean;
@@ -81,6 +86,7 @@ export function InvitationSection({
       await api.createInvitation(workspaceId, {
         email: inviteEmail.trim(),
         role_id: inviteRoleValue,
+        ...(projectId ? { project_id: projectId } : {}),
       });
       setInviteEmail('');
       onNotice('Undangan dikirim.');
@@ -113,9 +119,9 @@ export function InvitationSection({
         <div className={cardClass}>
           <h3 className={sectionTitleClass}>Undang Anggota</h3>
           <p className={sectionLabelClass}>
-            Undangan berlaku 7 hari. Penerima yang belum punya akun
-            mendaftar dengan email yang sama, lalu otomatis menjadi
-            anggota.
+            {projectId
+              ? 'Undangan berlaku 7 hari. Penerima hanya menjadi anggota proyek ini, bukan workspace.'
+              : 'Undangan berlaku 7 hari. Penerima yang belum punya akun mendaftar dengan email yang sama, lalu otomatis menjadi anggota.'}
           </p>
           <form onSubmit={submitInvite} className={rowClass}>
             <label className={fieldClass}>

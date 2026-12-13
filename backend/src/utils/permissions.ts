@@ -1,5 +1,5 @@
-import { db } from '../../prisma/db';
-import { varchar } from './varchar';
+import { db } from '../../prisma/db.js';
+import { varchar } from './varchar.js';
 
 /**
  * Dipakai GET /permissions,

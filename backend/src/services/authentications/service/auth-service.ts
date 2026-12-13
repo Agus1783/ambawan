@@ -1,19 +1,19 @@
 import bcrypt from 'bcrypt';
 import { OAuth2Client } from 'google-auth-library';
 import type { LoginTicket } from 'google-auth-library';
-import { AuthenticationRepository } from '../repositories/auth-repository';
-import type { UserRow } from '../repositories/auth-repository';
-import { TokenManager } from '../../../utils/token-manager';
+import { AuthenticationRepository } from '../repositories/auth-repository.js';
+import type { UserRow } from '../repositories/auth-repository.js';
+import { TokenManager } from '../../../utils/token-manager.js';
 import {
   AuthenticationError,
   InvariantError,
   NotFoundError,
-} from '../../../exceptions/index';
+} from '../../../exceptions/index.js';
 import type {
   GoogleInput,
   LoginInput,
   RegisterInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  * Bentuk user yang dikembalikan ke client (spec v2 §6):

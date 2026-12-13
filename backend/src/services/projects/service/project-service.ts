@@ -1,20 +1,20 @@
-import { db } from '../../../../prisma/db';
-import { ProjectRepository } from '../repositories/project-repository';
+import { db } from '../../../../prisma/db.js';
+import { ProjectRepository } from '../repositories/project-repository.js';
 import type {
   OrmClient,
   ProjectRow,
   ProjectTaskTemplateRow,
-} from '../repositories/project-repository';
-import { checkWorkspacePermission } from '../../../middlewares/authorize';
+} from '../repositories/project-repository.js';
+import { checkWorkspacePermission } from '../../../middlewares/authorize.js';
 import {
   ClientError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
+} from '../../../exceptions/index.js';
+import { buildPaginationMeta, offsetOf } from '../../../utils/pagination.js';
 import type {
   CreateProjectInput,
   UpdateProjectInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *

@@ -1,17 +1,17 @@
-import { db } from '../../../../prisma/db';
-import { RoleRepository } from '../repositories/role-repository';
-import type { RoleRow } from '../repositories/role-repository';
+import { db } from '../../../../prisma/db.js';
+import { RoleRepository } from '../repositories/role-repository.js';
+import type { RoleRow } from '../repositories/role-repository.js';
 import {
   AuthorizationError,
   InvariantError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { PERMISSION_CATALOG } from '../../../utils/permissions';
-import { invalidateCache } from '../../../utils/cache';
+} from '../../../exceptions/index.js';
+import { PERMISSION_CATALOG } from '../../../utils/permissions.js';
+import { invalidateCache } from '../../../utils/cache.js';
 import type {
   CreateRoleInput,
   UpdateRoleInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 const SYSTEM_ROLE_NAMES = ['OWNER', 'MANAGER', 'DIVISION_LEADER', 'MEMBER'];
 

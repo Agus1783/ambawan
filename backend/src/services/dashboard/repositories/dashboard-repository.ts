@@ -1,7 +1,7 @@
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
-import { varchar } from '../../../utils/varchar';
+import type { Models } from '../../../../prisma/contract.js';
+import { db } from '../../../../prisma/db.js';
+import { varchar } from '../../../utils/varchar.js';
 
 export type DashboardTaskRow = Scalars<Models.public_Tasks>;
 export type DashboardProjectRow = Scalars<Models.public_Projects>;

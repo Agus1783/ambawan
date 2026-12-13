@@ -1,12 +1,12 @@
-import { db } from '../../../../prisma/db';
-import { TaskAttachmentRepository } from '../repositories/task-attachment-repository';
-import type { TaskAttachmentRow } from '../repositories/task-attachment-repository';
-import { TaskHistoryRepository } from '../../task-history/repositories/task-history-repository';
-import { NotFoundError } from '../../../exceptions/index';
+import { db } from '../../../../prisma/db.js';
+import { TaskAttachmentRepository } from '../repositories/task-attachment-repository.js';
+import type { TaskAttachmentRow } from '../repositories/task-attachment-repository.js';
+import { TaskHistoryRepository } from '../../task-history/repositories/task-history-repository.js';
+import { NotFoundError } from '../../../exceptions/index.js';
 import {
   deleteStoredFile,
   storeAttachmentFile,
-} from '../../../utils/storage';
+} from '../../../utils/storage.js';
 
 /**
  *

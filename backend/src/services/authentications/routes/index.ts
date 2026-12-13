@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
 import {
   GoogleSchema,
   LoginSchema,
   RegisterSchema,
-} from '../validator/schema';
-import { AuthenticationController } from '../controller/auth-controller';
+} from '../validator/schema.js';
+import { AuthenticationController } from '../controller/auth-controller.js';
 
 const router: Router = Router();
 

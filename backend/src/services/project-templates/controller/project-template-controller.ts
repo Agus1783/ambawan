@@ -1,14 +1,14 @@
 import type { NextFunction, Request, Response } from 'express';
-import { ProjectTemplateService } from '../service/project-template-service';
-import { AuthenticationError } from '../../../exceptions/index';
-import { paramValue } from '../../../middlewares/authorize';
-import { successResponse } from '../../../utils/response';
+import { ProjectTemplateService } from '../service/project-template-service.js';
+import { AuthenticationError } from '../../../exceptions/index.js';
+import { paramValue } from '../../../middlewares/authorize.js';
+import { successResponse } from '../../../utils/response.js';
 import type {
   CreateProjectTemplateInput,
   CreateTaskTemplateInput,
   UpdateProjectTemplateInput,
   UpdateTaskTemplateInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *

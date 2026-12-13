@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
-import { DivisionController } from '../controller/division-controller';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { DivisionController } from '../controller/division-controller.js';
 import {
   CreateDivisionSchema,
   SetDivisionLeaderSchema,
   UpdateDivisionSchema,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 const router: Router = Router();
 

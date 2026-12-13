@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { z } from 'zod';
-import { ClientError } from '../exceptions/index';
+import { ClientError } from '../exceptions/index.js';
 
 
 /**

@@ -1,15 +1,15 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { z } from 'zod';
-import { DashboardService } from '../service/dashboard-service';
+import { DashboardService } from '../service/dashboard-service.js';
 import {
   AuthenticationError,
   ClientError,
-} from '../../../exceptions/index';
-import { successResponse } from '../../../utils/response';
+} from '../../../exceptions/index.js';
+import { successResponse } from '../../../utils/response.js';
 import {
   DashboardSummaryQuerySchema,
   DashboardTasksQuerySchema,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *

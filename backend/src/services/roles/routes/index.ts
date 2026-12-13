@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { validate } from '../../../middlewares/validate';
-import { authenticateToken } from '../../../middlewares/auth';
-import { authorize } from '../../../middlewares/authorize';
-import { CreateRoleSchema, UpdateRoleSchema } from '../validator/schema';
-import { RoleController } from '../controller/role-controller';
+import { validate } from '../../../middlewares/validate.js';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { authorize } from '../../../middlewares/authorize.js';
+import { CreateRoleSchema, UpdateRoleSchema } from '../validator/schema.js';
+import { RoleController } from '../controller/role-controller.js';
 
 // mergeParams: true — agar `:id` (workspace) dari router induk
 // `/workspaces/:id/roles` terbaca di sini (dipakai authorize).

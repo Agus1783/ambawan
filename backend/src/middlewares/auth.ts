@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
-import { TokenManager } from '../utils/token-manager';
-import { AuthenticationError } from '../exceptions/index';
+import { TokenManager } from '../utils/token-manager.js';
+import { AuthenticationError } from '../exceptions/index.js';
 
 
 /**

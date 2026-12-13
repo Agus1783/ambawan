@@ -1,18 +1,18 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../prisma/contract';
-import { db } from '../../prisma/db';
-import { varchar } from '../utils/varchar';
+import type { Models } from '../../prisma/contract.js';
+import { db } from '../../prisma/db.js';
+import { varchar } from '../utils/varchar.js';
 import {
   getRolePermissions,
   getWorkspaceMembershipWithPermissions,
   paramValue,
-} from './authorize';
+} from './authorize.js';
 import {
   AuthenticationError,
   AuthorizationError,
   NotFoundError,
-} from '../exceptions/index';
+} from '../exceptions/index.js';
 
 export type TaskRow = Scalars<Models.public_Tasks>;
 

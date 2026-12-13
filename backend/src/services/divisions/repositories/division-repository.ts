@@ -2,9 +2,9 @@ import { nanoid } from 'nanoid';
 import { and } from '@prisma/orm-postgres/orm-client';
 import type { Varchar } from '@prisma/orm-postgres/target/codec-types';
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
-import { varchar } from '../../../utils/varchar';
+import type { Models } from '../../../../prisma/contract.js';
+import { db } from '../../../../prisma/db.js';
+import { varchar } from '../../../utils/varchar.js';
 
 export type DivisionRow = Scalars<Models.public_Divisions>;
 export type DivisionUserRow = Scalars<Models.public_Users>;

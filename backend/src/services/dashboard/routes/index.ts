@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { authenticateToken } from '../../../middlewares/auth';
-import { DashboardController } from '../controller/dashboard-controller';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { DashboardController } from '../controller/dashboard-controller.js';
 
 const router: Router = Router();
 

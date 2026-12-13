@@ -1,7 +1,7 @@
 import type { Scalars } from '@prisma/orm-postgres/family-contract/types';
-import type { Models } from '../../../../prisma/contract';
-import { db } from '../../../../prisma/db';
-import { varchar } from '../../../utils/varchar';
+import type { Models } from '../../../../prisma/contract.js';
+import { db } from '../../../../prisma/db.js';
+import { varchar } from '../../../utils/varchar.js';
 
 export type UserRow = Scalars<Models.public_Users>;
 export type UserMembershipRow = Scalars<Models.public_WorkspaceMemberships>;

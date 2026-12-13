@@ -1,12 +1,12 @@
 import type { NextFunction, Request, Response } from 'express';
-import { AuthenticationService } from '../service/auth-service';
-import { AuthenticationError } from '../../../exceptions/index';
-import { successResponse } from '../../../utils/response';
+import { AuthenticationService } from '../service/auth-service.js';
+import { AuthenticationError } from '../../../exceptions/index.js';
+import { successResponse } from '../../../utils/response.js';
 import type {
   GoogleInput,
   LoginInput,
   RegisterInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  * Controller auth (spec v2 §6). Hanya menerjemahkan HTTP <-> service:

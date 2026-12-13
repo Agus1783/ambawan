@@ -684,6 +684,7 @@ async function createProject(input: {
   deadline?: string;
   project_template_id?: string;
   apply_task_template?: boolean;
+  kind?: ProjectKind;
 }): Promise<CreatedProject> {
   return post<CreatedProject>('/projects', input);
 }

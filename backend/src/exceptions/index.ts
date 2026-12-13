@@ -1,9 +1,9 @@
-import ClientError from './client-error';
-import BadRequestError from './bad-request-error';
-import AuthenticationError from './authentication-error';
-import AuthorizationError from './authorization-error';
-import NotFoundError from './not-found-error';
-import InvariantError from './invariant-error';
+import ClientError from './client-error.js';
+import BadRequestError from './bad-request-error.js';
+import AuthenticationError from './authentication-error.js';
+import AuthorizationError from './authorization-error.js';
+import NotFoundError from './not-found-error.js';
+import InvariantError from './invariant-error.js';
 
 export {
   ClientError,

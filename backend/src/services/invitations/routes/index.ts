@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { authenticateToken } from '../../../middlewares/auth';
-import { InvitationController } from '../controller/invitation-controller';
+import { authenticateToken } from '../../../middlewares/auth.js';
+import { InvitationController } from '../controller/invitation-controller.js';
 
 const router: Router = Router();
 

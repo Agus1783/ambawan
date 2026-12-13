@@ -1,14 +1,14 @@
 import type { NextFunction, Request, Response } from 'express';
-import { DivisionService } from '../service/division-service';
-import { AuthenticationError } from '../../../exceptions/index';
-import { paramValue } from '../../../middlewares/authorize';
-import { successResponse } from '../../../utils/response';
-import { parsePagination } from '../../../utils/pagination';
+import { DivisionService } from '../service/division-service.js';
+import { AuthenticationError } from '../../../exceptions/index.js';
+import { paramValue } from '../../../middlewares/authorize.js';
+import { successResponse } from '../../../utils/response.js';
+import { parsePagination } from '../../../utils/pagination.js';
 import type {
   CreateDivisionInput,
   SetDivisionLeaderInput,
   UpdateDivisionInput,
-} from '../validator/schema';
+} from '../validator/schema.js';
 
 /**
  *

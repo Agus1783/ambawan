@@ -1,17 +1,17 @@
-import { IndustryRepository } from '../repositories/industry-repository';
+import { IndustryRepository } from '../repositories/industry-repository.js';
 import {
   AuthorizationError,
   InvariantError,
   NotFoundError,
-} from '../../../exceptions/index';
-import { buildPaginationMeta, offsetOf } from '../../../utils/pagination';
-import { hasAnyWorkspace, hasPermissionAnywhere } from '../../../utils/permissions';
+} from '../../../exceptions/index.js';
+import { buildPaginationMeta, offsetOf } from '../../../utils/pagination.js';
+import { hasAnyWorkspace, hasPermissionAnywhere } from '../../../utils/permissions.js';
 import {
   CACHE_TTL,
   getOrSet,
   invalidateCache,
-} from '../../../utils/cache';
-import type { CreateIndustryInput } from '../validator/schema';
+} from '../../../utils/cache.js';
+import type { CreateIndustryInput } from '../validator/schema.js';
 
 /**
  *

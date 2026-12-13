@@ -1,4 +1,4 @@
-import ClientError from './client-error';
+import ClientError from './client-error.js';
 
 class BadRequestError extends ClientError {
   constructor(
