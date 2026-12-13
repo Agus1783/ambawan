@@ -1,23 +1,30 @@
-// Halaman Project (Tahap 2 langkah 3): project dari API, bukan mock.
+// Halaman Project (Tahap 2 langkah 3, v1.2 langkah 5): project
+// dari API, bukan mock.
 //
 // - Daftar project di workspace aktif (GET /projects?workspace_id=...),
 //   progres dari taskCount/completedTaskCount yang dibawa list.
-// - Buat project (POST /projects): nama, deskripsi, deadline. Project
-//   selalu dibuat kosong tanpa template — pemilihan template dihapus,
-//   diganti saklar "Rekomendasi Template" On/Off: saat On, nanti
-//   rekomendasi template akan diisi AI (belum tersedia — project tetap
-//   dibuat kosong untuk sekarang). Bidang usaha project ikut workspace
-//   bila tidak diisi (backend, §13.2).
-// - Detail project (GET /projects/:id) + daftar tugasnya di modal.
+// - Buat project (POST /projects): nama, deskripsi, deadline, jenis
+//   project (Individu/Tim). Saklar "Rekomendasi Template" On membuka
+//   pemilih template dari database: saran template sistem bidang
+//   usaha workspace (GET /industries/:id/project-suggestions, isinya
+//   template sistem) digabung template workspace
+//   (GET /workspaces/:id/project-templates), lengkap dengan
+//   pratinjau tugasnya. Project dibuat langsung terisi tugas
+//   template (project_template_id + apply_task_template). Off =
+//   project kosong. Bidang usaha project ikut workspace bila tidak
+//   diisi (backend, §13.2).
+// - "Lihat Detail" membuka halaman Detail Project (langkah 3),
+//   bukan modal lagi.
 // - Hapus project (DELETE /projects/:id).
 // - Tombol buat/hapus hanya untuk OWNER/MANAGER (project.create dan
 //   project.delete hanya dimiliki dua role itu di seed backend).
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import type { ProjectKind } from '../interfaces/types';
 import api, {
   pesanErrorApi,
   type Project,
-  type ProjectDetail,
+  type TemplateTasksPreview,
   type Workspace,
 } from '../utils/api';
 import { Modal } from '../components/ui/Modal';
@@ -38,17 +45,12 @@ import {
   stackClass,
 } from '../components/ui/UiClasses';
 
-const STATUS_LABELS: Record<string, string> = {
-  BACKLOG: 'Backlog',
-  TODO: 'Todo',
-  IN_PROGRESS: 'Dikerjakan',
-  IN_REVIEW: 'Direview',
-  COMPLETED: 'Selesai',
-  CANCELLED: 'Dibatalkan',
-};
-
-function labelStatus(status: string): string {
-  return STATUS_LABELS[status] ?? status;
+/** Satu pilihan di pemilih template (saran sistem + template workspace). */
+interface TemplateOption {
+  id: string;
+  name: string;
+  description: string | null;
+  isSystem: boolean;
 }
 
 /** Ubah tanggal input date (YYYY-MM-DD) jadi ISO datetime untuk backend. */
@@ -59,11 +61,14 @@ function toIsoDatetime(date: string): string {
 export function ProjectsPage({
   activeWorkspace,
   canManageProjects,
+  onOpenProject,
 }: {
   activeWorkspace: Workspace | null;
   canManageProjects: boolean;
+  onOpenProject: (id: string) => void;
 }) {
   const workspaceId = activeWorkspace?.id ?? null;
+  const industryId = activeWorkspace?.industry?.id ?? null;
 
   const [projects, setProjects] = useState<Project[]>([]);
   // Id workspace yang daftarnya sedang tampil; dipakai menurunkan status
@@ -75,25 +80,30 @@ export function ProjectsPage({
 
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Detail project (modal).
-  const [detailId, setDetailId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<ProjectDetail | null>(null);
-  const [detailError, setDetailError] = useState<string | null>(null);
-  const detailLoading =
-    detailId !== null && (detail === null || detail.id !== detailId);
-
   // Form buat project.
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [deadline, setDeadline] = useState('');
-  // Saklar rekomendasi template: On berarti rekomendasi template
-  // (nanti dari AI) dipakai saat buat project; Off berarti project
-  // dibuat kosong. AI belum tersedia, jadi On pun project tetap
-  // dibuat kosong untuk sekarang — saklar ini penanda niatnya.
+  const [kind, setKind] = useState<ProjectKind>('INDIVIDUAL');
+  // Saklar rekomendasi template: On membuka pemilih template dari
+  // database; Off berarti project dibuat kosong.
   const [recommendTemplate, setRecommendTemplate] = useState(false);
+  const [templates, setTemplates] = useState<TemplateOption[]>([]);
+  const [templatesFor, setTemplatesFor] = useState<string | null>(null);
+  const [templatesError, setTemplatesError] = useState<string | null>(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState('');
+  const [preview, setPreview] = useState<TemplateTasksPreview | null>(null);
+  const [previewFor, setPreviewFor] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+
+  const templatesLoading =
+    recommendTemplate &&
+    workspaceId !== null &&
+    templatesFor !== workspaceId;
+  const previewLoading =
+    selectedTemplateId !== '' && previewFor !== selectedTemplateId;
 
   // Hapus project.
   const [deleting, setDeleting] = useState<Project | null>(null);
@@ -125,34 +135,89 @@ export function ProjectsPage({
     };
   }, [workspaceId, reloadCount]);
 
+  // Muat pilihan template saat saklar dinyalakan (sekali per workspace).
   useEffect(() => {
-    if (!detailId) {
+    if (!showForm || !recommendTemplate || !workspaceId) {
+      return;
+    }
+    if (templatesFor === workspaceId) {
       return;
     }
     let cancelled = false;
-    api
-      .getProject(detailId)
-      .then((result) => {
-        if (!cancelled) {
-          setDetail(result);
-          setDetailError(null);
+    Promise.all([
+      industryId ? api.getProjectSuggestions(industryId) : Promise.resolve([]),
+      api.listProjectTemplates(workspaceId),
+    ])
+      .then(([suggestions, workspaceTemplates]) => {
+        if (cancelled) return;
+        const merged = new Map<string, TemplateOption>();
+        for (const s of suggestions) {
+          merged.set(s.id, {
+            id: s.id,
+            name: s.name,
+            description: s.description,
+            isSystem: true,
+          });
         }
+        for (const t of workspaceTemplates) {
+          if (!merged.has(t.id)) {
+            merged.set(t.id, {
+              id: t.id,
+              name: t.name,
+              description: t.description,
+              isSystem: t.is_system,
+            });
+          }
+        }
+        const options = [...merged.values()];
+        setTemplates(options);
+        setTemplatesError(null);
+        setSelectedTemplateId(options[0]?.id ?? '');
+        setTemplatesFor(workspaceId);
       })
       .catch((err: unknown) => {
-        if (!cancelled) {
-          setDetailError(pesanErrorApi(err));
-        }
+        if (cancelled) return;
+        setTemplatesError(pesanErrorApi(err));
+        setTemplates([]);
+        setTemplatesFor(workspaceId);
       });
     return () => {
       cancelled = true;
     };
-  }, [detailId]);
+  }, [showForm, recommendTemplate, workspaceId, industryId, templatesFor]);
+
+  // Pratinjau tugas template terpilih.
+  useEffect(() => {
+    if (!selectedTemplateId || previewFor === selectedTemplateId) {
+      return;
+    }
+    let cancelled = false;
+    api
+      .getTemplateTasksPreview(selectedTemplateId)
+      .then((result) => {
+        if (cancelled) return;
+        setPreview(result);
+        setPreviewFor(selectedTemplateId);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPreview(null);
+        setPreviewFor(selectedTemplateId);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedTemplateId, previewFor]);
 
   const openForm = () => {
     setName('');
     setDescription('');
     setDeadline('');
+    setKind('INDIVIDUAL');
     setRecommendTemplate(false);
+    setSelectedTemplateId('');
+    setPreview(null);
+    setPreviewFor(null);
     setCreateError(null);
     setShowForm(true);
   };
@@ -165,14 +230,19 @@ export function ProjectsPage({
     setCreating(true);
     setCreateError(null);
     try {
-      // Project selalu dibuat kosong tanpa template
-      // (project_template_id tidak dikirim); saklar rekomendasi hanya
-      // penanda untuk AI nanti, belum mengubah request ini.
+      const useTemplate = recommendTemplate && selectedTemplateId !== '';
       const created = await api.createProject({
         workspace_id: workspaceId,
         name: name.trim(),
         description: description.trim() || undefined,
         deadline: deadline ? toIsoDatetime(deadline) : undefined,
+        kind,
+        ...(useTemplate
+          ? {
+              project_template_id: selectedTemplateId,
+              apply_task_template: true,
+            }
+          : {}),
       });
       setProjects((prev) => [
         {
@@ -182,19 +252,17 @@ export function ProjectsPage({
         },
         ...prev,
       ]);
-      setNotice('Project dibuat.');
+      setNotice(
+        created.createdTasks > 0
+          ? `Project dibuat dengan ${created.createdTasks} tugas dari template.`
+          : 'Project dibuat.',
+      );
       setShowForm(false);
     } catch (err: unknown) {
       setCreateError(pesanErrorApi(err));
     } finally {
       setCreating(false);
     }
-  };
-
-  const openDetail = (id: string) => {
-    setDetail(null);
-    setDetailError(null);
-    setDetailId(id);
   };
 
   const confirmDelete = async () => {
@@ -284,6 +352,7 @@ export function ProjectsPage({
                 </div>
                 <p className={mutedClass}>{p.description ?? 'Tanpa deskripsi'}</p>
                 <p className={mutedClass}>
+                  {p.kind === 'TEAM' ? 'Project Tim' : 'Project Individu'} ·
                   Deadline: {p.deadline ? p.deadline.slice(0, 10) : 'Tanpa deadline'} ·{' '}
                   {p.completedTaskCount}/{p.taskCount} task selesai
                 </p>
@@ -292,7 +361,7 @@ export function ProjectsPage({
                   <button
                     type="button"
                     className={btnBlueClass}
-                    onClick={() => openDetail(p.id)}
+                    onClick={() => onOpenProject(p.id)}
                   >
                     Lihat Detail
                   </button>
@@ -341,6 +410,36 @@ export function ProjectsPage({
               />
             </label>
             <div className={fieldClass}>
+              <span className={fieldLabelClass}>Jenis Project</span>
+              <span className={rowClass}>
+                <label className={rowClass}>
+                  <input
+                    type="radio"
+                    name="project-kind"
+                    value="INDIVIDUAL"
+                    checked={kind === 'INDIVIDUAL'}
+                    onChange={() => setKind('INDIVIDUAL')}
+                  />
+                  Project Individu
+                </label>
+                <label className={rowClass}>
+                  <input
+                    type="radio"
+                    name="project-kind"
+                    value="TEAM"
+                    checked={kind === 'TEAM'}
+                    onChange={() => setKind('TEAM')}
+                  />
+                  Project Tim
+                </label>
+              </span>
+              <p className={mutedClass}>
+                {kind === 'TEAM'
+                  ? 'Project Tim punya tab Tim Proyek untuk divisi dan undangan anggota.'
+                  : 'Project Individu dikerjakan sendiri tanpa tim.'}
+              </p>
+            </div>
+            <div className={fieldClass}>
               <span className={fieldLabelClass}>Rekomendasi Template</span>
               <button
                 type="button"
@@ -352,15 +451,64 @@ export function ProjectsPage({
               >
                 {recommendTemplate ? 'On' : 'Off'}
               </button>
-              {recommendTemplate ? (
-                <p className={mutedClass}>
-                  Rekomendasi template AI belum tersedia — project dibuat
-                  kosong untuk sekarang.
-                </p>
-              ) : (
+              {!recommendTemplate && (
                 <p className={mutedClass}>
                   Project dibuat kosong tanpa template.
                 </p>
+              )}
+              {recommendTemplate && templatesLoading && (
+                <p className={mutedClass}>Memuat template...</p>
+              )}
+              {recommendTemplate && templatesError && (
+                <p className="text-mk-red font-bold">{templatesError}</p>
+              )}
+              {recommendTemplate &&
+                !templatesLoading &&
+                !templatesError &&
+                templates.length === 0 && (
+                  <p className={mutedClass}>
+                    Belum ada template untuk bidang usaha workspace ini.
+                    Project dibuat kosong.
+                  </p>
+                )}
+              {recommendTemplate && templates.length > 0 && (
+                <>
+                  <label className={fieldClass}>
+                    <span className={fieldLabelClass}>Template</span>
+                    <select
+                      className={inputClass}
+                      value={selectedTemplateId}
+                      onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                        setSelectedTemplateId(e.target.value)
+                      }
+                    >
+                      {templates.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                          {t.isSystem ? ' (sistem)' : ' (kustom)'}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {previewLoading && (
+                    <p className={mutedClass}>Memuat pratinjau tugas...</p>
+                  )}
+                  {!previewLoading && preview && (
+                    <div>
+                      <p className={mutedClass}>
+                        Tugas dari template ({preview.tasks.length}):
+                      </p>
+                      <ul className="flex flex-col gap-1">
+                        {preview.tasks.map((t) => (
+                          <li key={t.id}>
+                            {t.parent_template_id ? '↳ ' : ''}
+                            {t.title}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
               )}
             </div>
             {createError && (
@@ -404,54 +552,6 @@ export function ProjectsPage({
               Batal
             </button>
           </span>
-        </Modal>
-      )}
-
-      {detailId !== null && (
-        <Modal
-          title={detail?.name ?? 'Detail Project'}
-          onClose={() => setDetailId(null)}
-        >
-          {detailLoading ? (
-            <p className={mutedClass}>Memuat detail project...</p>
-          ) : detailError ? (
-            <p className="text-mk-red font-bold">{detailError}</p>
-          ) : detail ? (
-            <div className="flex flex-col gap-3">
-              <p className={mutedClass}>
-                {detail.description ?? 'Tanpa deskripsi'}
-              </p>
-              <p className={mutedClass}>
-                Deadline:{' '}
-                {detail.deadline
-                  ? detail.deadline.slice(0, 10)
-                  : 'Tanpa deadline'}
-              </p>
-              {detail.tasks.length === 0 ? (
-                <p className={mutedClass}>
-                  Belum ada tugas di project ini.
-                </p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {detail.tasks.map((t) => (
-                    <li
-                      key={t.id}
-                      className="flex gap-2 justify-between flex-wrap"
-                    >
-                      <span>
-                        {t.parent_task_id ? '↳ ' : ''}
-                        {t.title}
-                      </span>
-                      <span className={mutedClass}>
-                        {labelStatus(t.status)} · {t.priority}
-                        {t.deadline ? ` · ${t.deadline.slice(0, 10)}` : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ) : null}
         </Modal>
       )}
     </div>

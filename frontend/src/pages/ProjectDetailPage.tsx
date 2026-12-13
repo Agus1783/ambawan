@@ -1,10 +1,15 @@
-// Halaman Detail Project (v1.2 langkah 3): tab Tugas + tab Tim Proyek.
+// Halaman Detail Project (v1.2 langkah 3 + 4): tab Tugas + tab
+// Tim Proyek.
 //
 // - Tab Tugas: daftar task project ini (GET /tasks?project_id=...),
 //   filter + paginasi + form buat task yang sama dengan TasksPage,
 //   tapi tanpa dropdown Project (project sudah tetap dari konteks).
-// - Tab Tim Proyek: hanya untuk project TEAM (kind === 'TEAM');
-//   isinya menyusul di langkah 4.
+// - Tab Tim Proyek (langkah 4): hanya untuk project TEAM
+//   (kind === 'TEAM'). Isinya anggota proyek
+//   (GET /projects/:id/members), divisi (DivisionSection dipakai
+//   ulang), dan undangan khusus proyek ini (InvitationSection
+//   dengan project_id selalu terisi; daftarnya disaring dari
+//   undangan workspace). Data tim dimuat saat tab pertama dibuka.
 // - Klik baris membuka Detail Tugas; tombol kembali di sana mengarah
 //   balik ke halaman ini (taskDetailBack 'projectDetail' di App).
 import { useEffect, useState } from 'react';
@@ -14,10 +19,13 @@ import api, {
   taskFromApiTask,
   type CreateTaskInput,
   type Division,
+  type Invitation,
   type Project,
   type ProjectDetail,
+  type ProjectMember,
   type Workspace,
   type WorkspaceMember,
+  type WorkspaceRoleDetail,
 } from '../utils/api';
 import {
   TaskFormModal,
@@ -27,6 +35,9 @@ import { TaskFilters } from '../components/tasks/TaskFilters';
 import { TaskTable } from '../components/tasks/TaskTable';
 import { TaskPagination } from '../components/tasks/TaskPagination';
 import { useTaskFilter } from '../components/tasks/useTaskFilter';
+import { DivisionSection } from '../components/organization/DivisionSection';
+import { InvitationSection } from '../components/organization/InvitationSection';
+import { ProjectMemberSection } from '../components/organization/ProjectMemberSection';
 import {
   btnClass,
   btnYellowClass,
@@ -43,6 +54,9 @@ const CAN_CREATE_TASK: RoleName[] = [
   'MANAGER',
   'DIVISION_LEADER',
 ];
+// Gerbang tab Tim Proyek: sama dengan halaman Organisasi.
+const CAN_MANAGE_DIVISIONS: RoleName[] = ['ADMIN', 'OWNER'];
+const CAN_INVITE: RoleName[] = ['ADMIN', 'OWNER', 'DIVISION_LEADER'];
 
 type DetailTab = 'tasks' | 'team';
 
@@ -74,6 +88,13 @@ export function ProjectDetailPage({
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [tab, setTab] = useState<DetailTab>('tasks');
+
+  // Data tab Tim Proyek (langkah 4), dimuat saat tab pertama dibuka.
+  const [projectMembers, setProjectMembers] = useState<ProjectMember[]>([]);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [roles, setRoles] = useState<WorkspaceRoleDetail[]>([]);
+  const [teamLoadedFor, setTeamLoadedFor] = useState<string | null>(null);
+  const [teamError, setTeamError] = useState<string | null>(null);
 
   const filter = useTaskFilter(tasks);
 
@@ -119,6 +140,60 @@ export function ProjectDetailPage({
       cancelled = true;
     };
   }, [activeWorkspace, projectId]);
+
+  const fetchTeamData = (
+    workspaceId: string,
+    pid: string,
+    isCancelled?: () => boolean,
+  ) => {
+    return Promise.all([
+      api.listProjectMembers(pid),
+      api.listInvitations(workspaceId),
+      api.listWorkspaceRoles(workspaceId),
+    ])
+      .then(([apiMembers, apiInvitations, apiRoles]) => {
+        if (isCancelled?.()) return;
+        setProjectMembers(apiMembers);
+        // Daftar undangan workspace disaring ke proyek ini saja.
+        setInvitations(apiInvitations.filter((inv) => inv.project_id === pid));
+        setRoles(apiRoles);
+        setTeamError(null);
+      })
+      .catch((err: unknown) => {
+        if (isCancelled?.()) return;
+        setTeamError(pesanErrorApi(err));
+        setProjectMembers([]);
+        setInvitations([]);
+        setRoles([]);
+      })
+      .finally(() => {
+        if (!isCancelled?.()) setTeamLoadedFor(`${workspaceId}:${pid}`);
+      });
+  };
+
+  const isTeamProject = project?.kind === 'TEAM';
+
+  useEffect(() => {
+    if (!activeWorkspace || !projectId || tab !== 'team' || !isTeamProject) {
+      return;
+    }
+    if (teamLoadedFor === `${activeWorkspace.id}:${projectId}`) {
+      return;
+    }
+    let cancelled = false;
+    void fetchTeamData(activeWorkspace.id, projectId, () => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [activeWorkspace, projectId, tab, isTeamProject, teamLoadedFor]);
+
+  // Setelah aksi di tab Tim Proyek: muat ulang data tim + divisi/
+  // anggota workspace (dipakai DivisionSection dan form task).
+  const reloadTeam = () => {
+    if (!activeWorkspace || !projectId) return;
+    void fetchProjectData(activeWorkspace.id, projectId);
+    void fetchTeamData(activeWorkspace.id, projectId);
+  };
 
   const submitTask = async (values: TaskFormValues) => {
     if (!activeWorkspace || !project) return;
@@ -184,7 +259,12 @@ export function ProjectDetailPage({
       ]
     : [];
 
-  const isTeam = project?.kind === 'TEAM';
+  const isTeam = isTeamProject;
+  const teamLoading =
+    isTeam &&
+    activeWorkspace !== null &&
+    projectId !== null &&
+    teamLoadedFor !== `${activeWorkspace.id}:${projectId}`;
   const kindLabel = project
     ? isTeam
       ? 'Project Tim'
@@ -208,6 +288,12 @@ export function ProjectDetailPage({
           {` • ${tasks.length} task`}
         </p>
       </div>
+
+      {notice && (
+        <p className={mutedClass} role="status">
+          {notice}
+        </p>
+      )}
 
       <div className={rowClass}>
         <button
@@ -257,12 +343,6 @@ export function ProjectDetailPage({
               onClose={() => setShowForm(false)}
               onSubmit={submitTask}
             />
-          )}
-
-          {notice && (
-            <p className={mutedClass} role="status">
-              {notice}
-            </p>
           )}
 
           {loading && <p className={mutedClass}>Memuat task...</p>}
@@ -330,10 +410,54 @@ export function ProjectDetailPage({
         </>
       )}
 
-      {tab === 'team' && isTeam && (
-        <div className={cardClass}>
-          <p className={mutedClass}>Tim Proyek menyusul di langkah 4.</p>
-        </div>
+      {tab === 'team' && isTeam && project && (
+        <>
+          {teamLoading && (
+            <p className={mutedClass}>Memuat tim proyek...</p>
+          )}
+
+          {teamError && (
+            <div className={cardClass}>
+              <p role="alert">{teamError}</p>
+              <button
+                type="button"
+                className={btnClass}
+                onClick={() => {
+                  setTeamLoadedFor(null);
+                  void fetchTeamData(activeWorkspace.id, projectId);
+                }}
+              >
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {!teamLoading && !teamError && (
+            <>
+              <ProjectMemberSection
+                members={projectMembers}
+                ownerId={project.owner_id}
+              />
+              <DivisionSection
+                workspaceId={activeWorkspace.id}
+                divisions={divisions}
+                members={members}
+                canManageDivisions={CAN_MANAGE_DIVISIONS.includes(role)}
+                onChanged={reloadTeam}
+                onNotice={setNotice}
+              />
+              <InvitationSection
+                workspaceId={activeWorkspace.id}
+                projectId={project.id}
+                invitations={invitations}
+                roles={roles}
+                canInvite={CAN_INVITE.includes(role)}
+                onChanged={reloadTeam}
+                onNotice={setNotice}
+              />
+            </>
+          )}
+        </>
       )}
     </div>
   );
