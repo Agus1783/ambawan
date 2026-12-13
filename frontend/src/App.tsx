@@ -2,15 +2,12 @@ import { useEffect, useState } from "react";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Topbar } from "./components/layout/Topbar";
 import { DashboardPage } from "./pages/DashboardPage";
-import { DelegationPage } from "./pages/DelegationPage";
 import { MyTasksPage } from "./pages/MyTasksPage";
-import { OrganizationPage } from "./pages/OrganizationPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ProjectDetailPage } from "./pages/ProjectDetailPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { TaskDetailPage } from "./pages/TaskDetailPage";
-import { TasksPage } from "./pages/TasksPage";
 import { WorkspacePage } from "./pages/WorkspacePage";
 import api, {
   taskFromApiTaskDetail,
@@ -183,9 +180,8 @@ function App() {
 
   const [taskList, setTaskList] = useState<Task[]>(seedTasks);
   // Daftar task mock masih dipakai TaskDetailPage sebagai fallback
-  // (task yang belum pernah dibuka dari API); TasksPage memuat task
-  // sendiri dari API, Dashboard/MyTasks/Delegation juga dari API
-  // sejak langkah 8.
+  // (task yang belum pernah dibuka dari API); halaman lain memuat
+  // task sendiri dari API.
   // ID task yang sudah terkonfirmasi ada di backend (detail berhasil
   // diambil dari API): hanya untuk task inilah aksi langkah 5
   // (status/hapus/delegasi) memanggil API; task mock tetap diubah
@@ -198,11 +194,10 @@ function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     null,
   );
-  // Halaman tujuan tombol kembali dari Detail Tugas: 'tasks' bila task
-  // dibuka dari Daftar Tugas global, 'projectDetail' bila dibuka dari
-  // dalam sebuah project (langkah 3). Nilai default 'tasks' menjaga
-  // perilaku lama selama jalur project belum dipakai.
-  const [taskDetailBack, setTaskDetailBack] = useState<PageId>('tasks');
+  // Halaman tujuan tombol kembali dari Detail Tugas: task dibuka
+  // dari dalam sebuah project (v1.2 langkah 3), jadi kembali ke
+  // Detail Project.
+  const [taskDetailBack, setTaskDetailBack] = useState<PageId>('projectDetail');
   // Jenis project task yang sedang dibuka (v1.2 langkah 3): dipakai
   // TaskDetailPage untuk menampilkan bagian delegasi hanya pada
   // project TEAM; null bila jenisnya tidak diketahui.
@@ -231,7 +226,7 @@ function App() {
   // task ini (v1.2 langkah 3, untuk gating delegasi di detail).
   const openTaskDetail = (
     id: string,
-    back: PageId = 'tasks',
+    back: PageId = 'projectDetail',
     kind?: ProjectKind,
   ) => {
     setSelectedTaskId(id);
@@ -267,8 +262,8 @@ function App() {
   };
 
   // Hapus task API (DELETE /tasks/:id): setelah 204, keluarkan dari
-  // daftar lokal dan kembali ke halaman asal task dibuka (Daftar Tugas
-  // global atau Detail Project).
+  // daftar lokal dan kembali ke halaman asal task dibuka (Detail
+  // Project).
   const deleteTaskApi = async (id: string): Promise<void> => {
     await api.deleteTask(id);
     setTaskList((prev) => prev.filter((t) => t.id !== id));
@@ -375,16 +370,6 @@ function App() {
                 }
               />
             )}
-            {page === "tasks" && (
-              <TasksPage
-                activeWorkspace={activeWorkspace}
-                role={role}
-                onSelectTask={(id, kind) =>
-                  openTaskDetail(id, 'tasks', kind)
-                }
-              />
-            )}
-
             {page === "taskDetail" && selectedTask && (
               <TaskDetailPage
                 task={selectedTask}
@@ -395,11 +380,7 @@ function App() {
                 currentUserId={user.id}
                 projectKind={selectedProjectKind}
                 onBack={() => navigate(taskDetailBack)}
-                backLabel={
-                  taskDetailBack === 'projectDetail'
-                    ? '← Kembali ke Project'
-                    : '← Kembali ke Daftar'
-                }
+                backLabel="← Kembali ke Project"
                 onUpdateStatus={updateTaskStatus}
                 onDeleteTask={deleteTaskApi}
                 onDelegateTask={delegateTaskApi}
@@ -413,24 +394,7 @@ function App() {
               />
             )}
             {page === "taskDetail" && !selectedTask && (
-              <p className="text-mk-muted">Pilih task dulu dari Daftar Task.</p>
-            )}
-            {page === "delegation" && (
-              <DelegationPage
-                activeWorkspace={activeWorkspace}
-                canDelegate={
-                  role === "OWNER" ||
-                  role === "MANAGER" ||
-                  role === "DIVISION_LEADER"
-                }
-              />
-            )}
-            {page === "organization" && (
-              <OrganizationPage
-                activeWorkspace={activeWorkspace}
-                role={role}
-                currentUserId={user.id}
-              />
+              <p className="text-mk-muted">Pilih tugas dulu dari Detail Project.</p>
             )}
             {page === "myTasks" && (
               <MyTasksPage
