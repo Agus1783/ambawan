@@ -8,6 +8,14 @@ const NAV: { id: PageId; label: string; roles: RoleName[] }[] = [
   { id: 'myTasks', label: 'Tugas Saya', roles: ['ADMIN', 'OWNER', 'MANAGER', 'DIVISION_LEADER', 'MEMBER'] },
 ];
 
+// Menu aktif: Detail Project/Tugas dianggap bagian menu Project.
+function isNavActive(navId: PageId, page: PageId): boolean {
+  return (
+    page === navId ||
+    (navId === 'projects' && (page === 'projectDetail' || page === 'taskDetail'))
+  );
+}
+
 export function Sidebar({
   page,
   role,
@@ -41,7 +49,7 @@ export function Sidebar({
           <button
             key={n.id}
             type="button"
-            className={`text-left border-2 border-black dark:border-mk-bg rounded-lg px-3 py-2.5 font-bold shadow-[2px_2px_0_#111] dark:shadow-[2px_2px_0_#f5f5f0] hover:bg-mk-yellow-soft ${page === n.id || (n.id === 'projects' && (page === 'projectDetail' || page === 'taskDetail')) ? 'bg-mk-yellow text-black' : 'bg-white dark:bg-[#2d2d2d]'}`}
+            className={`text-left border-2 border-black dark:border-mk-bg rounded-lg px-3 py-2.5 font-bold shadow-[2px_2px_0_#111] dark:shadow-[2px_2px_0_#f5f5f0] hover:bg-mk-yellow-soft ${isNavActive(n.id, page) ? 'bg-mk-yellow text-black' : 'bg-white dark:bg-[#2d2d2d]'}`}
             onClick={() => onNavigate(n.id)}
           >
             {n.label}
@@ -60,5 +68,37 @@ export function Sidebar({
         )}
       </div>
     </aside>
+  );
+}
+
+// Navigasi bawah untuk layar sempit (< lg): sidebar disembunyikan di
+// ukuran ini, jadi tanpa bilah ini pengguna tidak bisa pindah menu
+// sama sekali setelah login (temuan cek e2e 2026-12-13).
+export function MobileNav({
+  page,
+  role,
+  onNavigate,
+}: {
+  page: PageId;
+  role: RoleName;
+  onNavigate: (page: PageId) => void;
+}) {
+  return (
+    <nav
+      aria-label="Navigasi utama"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 flex gap-2 bg-white dark:bg-[#262626] border-t-[3px] border-black dark:border-mk-bg px-3 py-2.5"
+    >
+      {NAV.filter((n) => n.roles.includes(role)).map((n) => (
+        <button
+          key={n.id}
+          type="button"
+          aria-current={isNavActive(n.id, page) ? 'page' : undefined}
+          className={`flex-1 border-2 border-black dark:border-mk-bg rounded-lg px-2 py-2 font-bold text-[12px] uppercase shadow-[2px_2px_0_#111] dark:shadow-[2px_2px_0_#f5f5f0] ${isNavActive(n.id, page) ? 'bg-mk-yellow text-black' : 'bg-white dark:bg-[#2d2d2d]'}`}
+          onClick={() => onNavigate(n.id)}
+        >
+          {n.label}
+        </button>
+      ))}
+    </nav>
   );
 }

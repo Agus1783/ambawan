@@ -30,7 +30,7 @@ function fillRequiredFields() {
     screen.getByPlaceholderText('Contoh: Membuat API absensi'),
     { target: { value: 'Task baru' } },
   );
-  fireEvent.change(screen.getByLabelText('Deadline'), {
+  fireEvent.change(screen.getByLabelText('Deadline (opsional)'), {
     target: { value: '2026-12-20' },
   });
 }
@@ -104,5 +104,57 @@ describe('TaskFormModal (v1.2 langkah 3: fixedProjectId)', () => {
     );
 
     expect(screen.getByText('Simpan Task')).toBeDisabled();
+  });
+
+  it('deadline kosong tetap bisa submit (deadline opsional)', () => {
+    const onSubmit = vi.fn();
+    render(
+      <TaskFormModal
+        projects={[]}
+        divisions={divisions}
+        members={members}
+        initialProjectId=""
+        fixedProjectId="prj_1"
+        submitting={false}
+        error={null}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.change(
+      screen.getByPlaceholderText('Contoh: Membuat API absensi'),
+      { target: { value: 'Task tanpa deadline' } },
+    );
+    fireEvent.click(screen.getByText('Simpan Task'));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Task tanpa deadline', deadline: '' }),
+    );
+  });
+
+  it('judul kosong menampilkan pesan validasi, bukan diam saja', () => {
+    const onSubmit = vi.fn();
+    render(
+      <TaskFormModal
+        projects={[]}
+        divisions={divisions}
+        members={members}
+        initialProjectId=""
+        fixedProjectId="prj_1"
+        submitting={false}
+        error={null}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('Simpan Task'));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Judul task wajib diisi.',
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
