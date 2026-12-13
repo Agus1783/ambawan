@@ -5,3 +5,7 @@ build/
 coverage/
 .codegraph
 catatan-belajar.md
+.agents/
+.claude/
+.cursor/
+.devin/
