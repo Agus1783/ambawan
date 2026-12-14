@@ -11,7 +11,12 @@ import { errorResponse } from '../utils/response.js';
 const app: Application = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+  origin: [
+    'https://ambado.vercel.app',
+    'http://localhost:5173',
+  ],
+}));
 app.use(express.json());
 // File lampiran task yang disimpan lokal disajikan statis
 // (spec §16; mode fallback bila Supabase Storage tidak
