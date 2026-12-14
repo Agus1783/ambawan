@@ -1,3 +1,6 @@
+packages:
+  - "."
+
 overrides:
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
   cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
