@@ -203,8 +203,11 @@ export function ProjectDetailPage({
       title: values.title,
       description: values.description || undefined,
       priority: values.priority,
-      // Form tanggal -> ISO datetime (konvensi yang sama dengan langkah 3).
-      deadline: `${values.deadline}T00:00:00.000Z`,
+      // Form tanggal -> ISO datetime (konvensi yang sama dengan langkah 3);
+      // deadline kosong = tidak dikirim (opsional di backend).
+      deadline: values.deadline
+        ? `${values.deadline}T00:00:00.000Z`
+        : undefined,
       assignee_id: values.assigneeId || undefined,
       division_id: values.divisionId || undefined,
     };

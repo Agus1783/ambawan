@@ -1,6 +1,7 @@
 // Modal form buat task (Tahap 2 langkah 4: pecahan TasksPage).
-// Field dan validasi sama seperti sebelum dipecah: judul, project,
-// dan deadline wajib diisi.
+// Judul dan project wajib diisi; deadline opsional (backend juga
+// menganggapnya opsional — sebelumnya form menolak submit diam-diam
+// bila deadline kosong, tanpa pesan apa pun).
 //
 // Pilihan divisi dan penanggung jawab dari API (Tahap 2 langkah 6):
 // TasksPage memuatnya untuk workspace aktif dan menurunkannya
@@ -66,11 +67,22 @@ export function TaskFormModal({
   const [assigneeId, setAssigneeId] = useState('');
   const [priority, setPriority] = useState<Priority>('P3');
   const [deadline, setDeadline] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(
+    null,
+  );
 
   const submitTask = (e: FormEvent) => {
     e.preventDefault();
     const effectiveProjectId = fixedProjectId ?? projectId;
-    if (!title.trim() || !effectiveProjectId || !deadline) return;
+    if (!title.trim()) {
+      setValidationError('Judul task wajib diisi.');
+      return;
+    }
+    if (!effectiveProjectId) {
+      setValidationError('Pilih project dulu.');
+      return;
+    }
+    setValidationError(null);
     onSubmit({
       projectId: effectiveProjectId,
       title: title.trim(),
@@ -176,7 +188,7 @@ export function TaskFormModal({
           </select>
         </label>
         <label className={fieldClass}>
-          <span className={fieldLabelClass}>Deadline</span>
+          <span className={fieldLabelClass}>Deadline (opsional)</span>
           <input
             className={inputClass}
             type="date"
@@ -184,7 +196,9 @@ export function TaskFormModal({
             onChange={(e) => setDeadline(e.target.value)}
           />
         </label>
-        {error && <p role="alert">{error}</p>}
+        {(validationError ?? error) && (
+          <p role="alert">{validationError ?? error}</p>
+        )}
         <span className="flex gap-2 flex-wrap">
           <button
             type="submit"

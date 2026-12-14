@@ -622,7 +622,9 @@ async function me(): Promise<PublicUser> {
 // --- Workspace (spec v2 §8) ---
 
 async function listWorkspaces(): Promise<Workspace[]> {
-  return get<Workspace[]>('/workspaces');
+  // Limit 100 = maksimal backend; pagination belum dipakai halaman ini.
+  const query = new URLSearchParams({ limit: '100' });
+  return get<Workspace[]>(`/workspaces?${query.toString()}`);
 }
 
 async function createWorkspace(input: {
@@ -648,7 +650,10 @@ async function getWorkspace(id: string): Promise<WorkspaceDetail> {
 // --- Industri & saran proyek (spec v2 §9) ---
 
 async function listIndustries(): Promise<Industry[]> {
-  return get<Industry[]>('/industries');
+  // Limit 100 = maksimal backend; tanpa ini dropdown bidang usaha
+  // hanya menampilkan 10 pertama (default backend, urut abjad).
+  const query = new URLSearchParams({ limit: '100' });
+  return get<Industry[]>(`/industries?${query.toString()}`);
 }
 
 async function createIndustry(input: {
