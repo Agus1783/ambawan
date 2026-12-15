@@ -3,6 +3,11 @@
 Seluruh perubahan penting pada proyek **Ambawan** didokumentasikan pada berkas ini.
 Format mengacu pada [Keep a Changelog](https://keepachangelog.com/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+### Fixed
+- Integrasi pemantauan galat produksi menggunakan Sentry pada frontend dan backend.
+- Perbaikan minor pada konfigurasi dependensi dan stabilitas antarmuka.
+
 ## [1.0.0] - 2026-12-14
 ### Added (Fitur Baru)
 - Modul autentikasi pengguna aman menggunakan enkripsi password (`bcrypt`) dan JSON Web Token (`JWT`).
