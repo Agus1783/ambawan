@@ -7,6 +7,7 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/) dan [Semanti
 ### Fixed
 - Integrasi pemantauan galat produksi menggunakan Sentry pada frontend dan backend.
 - Perbaikan minor pada konfigurasi dependensi dan stabilitas antarmuka.
+- Penambahan keamanan
 
 ## [1.0.0] - 2026-12-14
 ### Added (Fitur Baru)
