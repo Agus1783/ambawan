@@ -3,8 +3,10 @@
 Dokumen ini adalah tabel skenario pengujian AmbaDo yang disusun oleh
 Peran 3 (QA, DevOps & Integration Specialist), awalnya untuk Tugas 3
 Sprint 1 dan diperbarui pada Sprint 2 (Tugas 5, Integrasi End-to-End).
+Per 22 Desember 2026 suite frontend berisi 130 skenario Vitest dan
+suite backend 35 skenario node:test (26 lolos, 9 dilewati Tier B).
 Isinya memetakan seluruh skenario uji otomatis yang benar-benar ada di
-repositori per 22 Desember 2026, termasuk pencarian tugas server-side,
+repositori, termasuk pencarian tugas server-side,
 perkakas pemeriksa format kode (linter) yang dipakai, dan temuan yang
 masih harus ditindaklanjuti.
 
