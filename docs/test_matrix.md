@@ -1,11 +1,12 @@
 # Matriks Skenario Pengujian — AmbaDo Sprint 1
 
-Dokumen ini adalah tabel skenario pengujian awal AmbaDo yang disusun oleh
-Peran 3 (QA, DevOps & Integration Specialist) untuk Tugas 3
-(Implementasi Kode Modular & Protokol Peer Code Review, Sprint 1).
+Dokumen ini adalah tabel skenario pengujian AmbaDo yang disusun oleh
+Peran 3 (QA, DevOps & Integration Specialist), awalnya untuk Tugas 3
+Sprint 1 dan diperbarui pada Sprint 2 (Tugas 5, Integrasi End-to-End).
 Isinya memetakan seluruh skenario uji otomatis yang benar-benar ada di
-repositori per 11 Desember 2026, perkakas pemeriksa format kode
-(linter) yang dipakai, dan temuan yang masih harus ditindaklanjuti.
+repositori per 22 Desember 2026, termasuk pencarian tugas server-side,
+perkakas pemeriksa format kode (linter) yang dipakai, dan temuan yang
+masih harus ditindaklanjuti.
 
 - Repositori: https://github.com/Agus1783/ambawan
 - Cabang kerja: `chore/devops-lint-setup`
