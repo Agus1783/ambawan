@@ -724,11 +724,17 @@ async function getTemplateTasksPreview(
 
 async function listTasks(
   workspaceId: string,
-  filters?: { assigneeId?: string; status?: string; projectId?: string },
+  filters?: {
+    assigneeId?: string;
+    status?: string;
+    projectId?: string;
+    search?: string;
+  },
 ): Promise<ApiTask[]> {
   // Limit 100 = maksimal backend; pagination belum dipakai halaman ini.
-   // Filter opsional: assignee_id dipakai MyTasksPage, status bila perlu,
-  // project_id dipakai Daftar Tugas per proyek (v1.2).
+  // Filter opsional: assignee_id dipakai MyTasksPage, status bila perlu,
+  // project_id dipakai Daftar Tugas per proyek (v1.2), search adalah
+  // pencarian kata kunci server-side (ILIKE judul/deskripsi, Tugas 5).
   const query = new URLSearchParams({
     workspace_id: workspaceId,
     limit: '100',
@@ -741,6 +747,9 @@ async function listTasks(
   }
   if (filters?.projectId) {
     query.set('project_id', filters.projectId);
+  }
+  if (filters?.search) {
+    query.set('search', filters.search);
   }
   return get<ApiTask[]>(`/tasks?${query.toString()}`);
 }

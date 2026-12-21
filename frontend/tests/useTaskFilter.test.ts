@@ -33,14 +33,6 @@ describe('useTaskFilter', () => {
     expect(result.current.safePage).toBe(1);
   });
 
-  it('menyaring berdasarkan judul (case-insensitive)', () => {
-    const { result } = renderHook(() => useTaskFilter(tasks));
-    act(() => {
-      result.current.setQuery('api');
-    });
-    expect(result.current.filtered.map((t) => t.id)).toEqual(['t1', 't3']);
-  });
-
   it('menyaring berdasarkan status dan prioritas sekaligus', () => {
     const { result } = renderHook(() => useTaskFilter(tasks));
     act(() => {
@@ -82,10 +74,10 @@ describe('useTaskFilter', () => {
     });
     expect(result.current.safePage).toBe(2);
     act(() => {
-      result.current.setQuery('Task 1');
+      result.current.setStatusFilter('BACKLOG');
       result.current.resetPage();
     });
     expect(result.current.safePage).toBe(1);
-    expect(result.current.filtered.map((t) => t.id)).toEqual(['t1']);
+    expect(result.current.filtered).toHaveLength(7);
   });
 });

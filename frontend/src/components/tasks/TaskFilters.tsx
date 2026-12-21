@@ -46,7 +46,7 @@ export function TaskFilters({
             className={inputClass}
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Cari judul task..."
+            placeholder="Cari judul atau deskripsi task..."
           />
         </label>
         <label className={fieldClass}>
