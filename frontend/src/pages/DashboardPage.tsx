@@ -13,7 +13,7 @@
 //   tidak ada endpoint backend untuk keduanya, jadi menampilkan
 //   angka tetap dari mock akan menyesatkan.
 import { useEffect, useState } from 'react';
-import { STATUS_LABELS } from '../data/mockData';
+import { STATUS_LABELS } from '../data/constants';
 import type { TaskStatus } from '../interfaces/types';
 import api, {
   pesanErrorApi,

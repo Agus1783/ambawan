@@ -25,10 +25,8 @@
 // - Riwayat (langkah 7, spec §15): timeline (GET /tasks/:id/history);
 //   dimuat ulang setelah aksi yang mencatat riwayat (ubah status,
 //   delegasi, upload/hapus lampiran, tambah/hapus komentar).
-// - Task mock (dari Dashboard/MyTasks/Delegation, belum ada di
-//   backend) tetap memakai perilaku lokal lama: status diubah lokal,
-//   subtask dari taskList, lampiran/komentar/riwayat dari mockData,
-//   tanpa tombol delegasi/hapus API.
+// Seluruh data halaman ini berasal dari API (mock data dihapus pada
+// Tugas 5); tidak ada lagi fallback lokal.
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import type {
@@ -37,14 +35,8 @@ import type {
   Task,
   TaskStatus,
 } from '../interfaces/types';
-import {
-  PRIORITY_LABELS,
-  STATUS_LABELS,
-  CURRENT_USER_ID,
-  attachments,
-  history,
-} from '../data/mockData';
-import { divisionName, formatFileSize, projectName, userName } from '../utils/helpers';
+import { PRIORITY_LABELS, STATUS_LABELS } from '../data/constants';
+import { formatFileSize } from '../utils/helpers';
 import api, {
   pesanErrorApi,
   type ApiSubtask,
@@ -141,10 +133,8 @@ function formatDateTime(iso: string): string {
 
 export function TaskDetailPage({
   task,
-  tasks,
   workspaceId,
   role,
-  isApiTask,
   currentUserId,
   projectKind = null,
   onBack,
@@ -152,14 +142,10 @@ export function TaskDetailPage({
   onUpdateStatus,
   onDeleteTask,
   onDelegateTask,
-  comments,
-  onAddComment,
 }: {
   task: Task;
-  tasks: Task[];
   workspaceId: string | null;
   role: RoleName;
-  isApiTask: boolean;
   currentUserId: string;
   /** Jenis project task ini (v1.2 langkah 3): bagian delegasi hanya
       tampil untuk project TEAM; null bila dibuka dari Daftar Tugas
@@ -171,24 +157,20 @@ export function TaskDetailPage({
   onUpdateStatus: (id: string, status: TaskStatus) => Promise<void>;
   onDeleteTask: (id: string) => Promise<void>;
   onDelegateTask: (id: string, input: DelegateTaskInput) => Promise<void>;
-  comments: string[];
-  onAddComment: (text: string) => void;
 }) {
   const [comment, setComment] = useState('');
-  const [attachmentList, setAttachmentList] = useState(attachments);
   const [notice, setNotice] = useState<string | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
 
-  // Subtask dari API (task API) atau dari taskList (task mock).
-  const mockSubtasks = tasks.filter((t) => t.parentTaskId === task.id);
+  // Subtask dari API.
   const [subtasks, setSubtasks] = useState<ApiSubtask[]>([]);
   // Task yang subtask-nya sudah dimuat; loading diturunkan dari sini
   // (pola TasksPage) supaya effect tidak memanggil setState sinkron.
   const [subtasksLoadedFor, setSubtasksLoadedFor] = useState<string | null>(
     null,
   );
-  const subtasksLoading = isApiTask && subtasksLoadedFor !== task.id;
+  const subtasksLoading = subtasksLoadedFor !== task.id;
   const [subtasksError, setSubtasksError] = useState<string | null>(null);
   const [subtaskTitle, setSubtaskTitle] = useState('');
   const [subtaskPriority, setSubtaskPriority] = useState<Task['priority']>('P3');
@@ -196,14 +178,14 @@ export function TaskDetailPage({
   const [subtaskBusy, setSubtaskBusy] = useState(false);
   const [subtaskError, setSubtaskError] = useState<string | null>(null);
 
-  // Lampiran dari API (task API) atau dari mockData (task mock).
+  // Lampiran dari API.
   const [apiAttachments, setApiAttachments] = useState<ApiTaskAttachment[]>(
     [],
   );
   const [attachmentsLoadedFor, setAttachmentsLoadedFor] = useState<
     string | null
   >(null);
-  const attachmentsLoading = isApiTask && attachmentsLoadedFor !== task.id;
+  const attachmentsLoading = attachmentsLoadedFor !== task.id;
   const [attachmentsError, setAttachmentsError] = useState<string | null>(
     null,
   );
@@ -213,12 +195,12 @@ export function TaskDetailPage({
     string | null
   >(null);
 
-  // Komentar dari API (task API) atau dari props App (task mock).
+  // Komentar dari API.
   const [apiComments, setApiComments] = useState<ApiTaskComment[]>([]);
   const [commentsLoadedFor, setCommentsLoadedFor] = useState<string | null>(
     null,
   );
-  const commentsLoading = isApiTask && commentsLoadedFor !== task.id;
+  const commentsLoading = commentsLoadedFor !== task.id;
   const [commentsError, setCommentsError] = useState<string | null>(null);
   const [commentBusy, setCommentBusy] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
@@ -226,12 +208,12 @@ export function TaskDetailPage({
     null,
   );
 
-  // Riwayat dari API (task API) atau dari mockData (task mock).
+  // Riwayat dari API.
   const [apiHistory, setApiHistory] = useState<ApiTaskHistory[]>([]);
   const [historyLoadedFor, setHistoryLoadedFor] = useState<string | null>(
     null,
   );
-  const historyLoading = isApiTask && historyLoadedFor !== task.id;
+  const historyLoading = historyLoadedFor !== task.id;
   const [historyError, setHistoryError] = useState<string | null>(null);
 
   // Delegasi (task API saja): pilihan user/divisi dari API.
@@ -251,7 +233,7 @@ export function TaskDetailPage({
     null,
   );
   const delegateOptionsLoading =
-    isApiTask && delegateLoadedFor !== task.id;
+    delegateLoadedFor !== task.id;
   const [delegateOptionsError, setDelegateOptionsError] = useState<
     string | null
   >(null);
@@ -282,15 +264,12 @@ export function TaskDetailPage({
   };
 
   useEffect(() => {
-    if (!isApiTask) {
-      return;
-    }
     let cancelled = false;
     void fetchSubtasks(task.id, () => cancelled);
     return () => {
       cancelled = true;
     };
-  }, [task.id, isApiTask]);
+  }, [task.id]);
 
   const fetchAttachments = (taskId: string, isCancelled?: () => boolean) => {
     return api
@@ -311,15 +290,12 @@ export function TaskDetailPage({
   };
 
   useEffect(() => {
-    if (!isApiTask) {
-      return;
-    }
     let cancelled = false;
     void fetchAttachments(task.id, () => cancelled);
     return () => {
       cancelled = true;
     };
-  }, [task.id, isApiTask]);
+  }, [task.id]);
 
   const fetchComments = (taskId: string, isCancelled?: () => boolean) => {
     return api
@@ -340,15 +316,12 @@ export function TaskDetailPage({
   };
 
   useEffect(() => {
-    if (!isApiTask) {
-      return;
-    }
     let cancelled = false;
     void fetchComments(task.id, () => cancelled);
     return () => {
       cancelled = true;
     };
-  }, [task.id, isApiTask]);
+  }, [task.id]);
 
   const fetchHistory = (taskId: string, isCancelled?: () => boolean) => {
     return api
@@ -369,15 +342,12 @@ export function TaskDetailPage({
   };
 
   useEffect(() => {
-    if (!isApiTask) {
-      return;
-    }
     let cancelled = false;
     void fetchHistory(task.id, () => cancelled);
     return () => {
       cancelled = true;
     };
-  }, [task.id, isApiTask]);
+  }, [task.id]);
 
   const fetchDelegateOptions = (
     taskId: string,
@@ -411,7 +381,7 @@ export function TaskDetailPage({
   };
 
   useEffect(() => {
-    if (!isApiTask || !workspaceId) {
+    if (!workspaceId) {
       return;
     }
     let cancelled = false;
@@ -419,112 +389,48 @@ export function TaskDetailPage({
     return () => {
       cancelled = true;
     };
-  }, [task.id, isApiTask, workspaceId]);
+  }, [task.id, workspaceId]);
 
-  // Nama divisi/penanggung jawab: task API memakai daftar dari API
-  // (id mock tidak cocok); task mock tetap memakai helper mock.
-  const shownDivisionName = isApiTask
-    ? task.divisionId
-      ? (delegateDivisions.find((d) => d.id === task.divisionId)?.name ??
-        (delegateOptionsLoading ? 'Memuat...' : task.divisionId))
-      : '—'
-    : divisionName(task.divisionId);
-  const shownAssigneeName = isApiTask
-    ? task.assigneeId
-      ? (delegateMembers.find((m) => m.id === task.assigneeId)?.name ??
-        (delegateOptionsLoading ? 'Memuat...' : task.assigneeId))
-      : 'Belum ditentukan'
-    : userName(task.assigneeId);
+  // Nama divisi/penanggung jawab dari daftar API workspace aktif.
+  const shownDivisionName = task.divisionId
+    ? (delegateDivisions.find((d) => d.id === task.divisionId)?.name ??
+      (delegateOptionsLoading ? 'Memuat...' : task.divisionId))
+    : '—';
+  const shownAssigneeName = task.assigneeId
+    ? (delegateMembers.find((m) => m.id === task.assigneeId)?.name ??
+      (delegateOptionsLoading ? 'Memuat...' : task.assigneeId))
+    : 'Belum ditentukan';
 
-  const subtasksToShow: { id: string; title: string; status: TaskStatus; assigneeName: string }[] =
-    isApiTask
-      ? subtasks.map((s) => ({
-          id: s.id,
-          title: s.title,
-          status: s.status,
-          assigneeName: s.assignee?.name ?? 'Belum ditentukan',
-        }))
-      : mockSubtasks.map((s) => ({
-          id: s.id,
-          title: s.title,
-          status: s.status,
-          assigneeName: userName(s.assigneeId),
-        }));
+  const subtasksToShow = subtasks.map((s) => ({
+    id: s.id,
+    title: s.title,
+    status: s.status,
+    assigneeName: s.assignee?.name ?? 'Belum ditentukan',
+  }));
 
-  // Lampiran: bentuk seragam untuk render (API membawa fileUrl,
-  // mock tidak; fileSize API bisa null).
-  const attachmentsToShow: {
-    id: string;
-    fileName: string;
-    fileSize: number | null;
-    fileUrl: string | null;
-  }[] = isApiTask
-    ? apiAttachments.map((a) => ({
-        id: a.id,
-        fileName: a.fileName,
-        fileSize: a.fileSize,
-        fileUrl: a.fileUrl,
-      }))
-    : attachmentList
-        .filter((a) => a.taskId === task.id)
-        .map((a) => ({
-          id: a.id,
-          fileName: a.fileName,
-          fileSize: a.fileSize,
-          fileUrl: null,
-        }));
+  // Lampiran dari API (fileSize bisa null).
+  const attachmentsToShow = apiAttachments.map((a) => ({
+    id: a.id,
+    fileName: a.fileName,
+    fileSize: a.fileSize,
+    fileUrl: a.fileUrl,
+  }));
 
-  // Riwayat: bentuk seragam untuk render (API membawa user
-  // bersarang + createdAt ISO; mock memakai userId + string lokal).
-  const historyToShow: {
-    id: string;
-    userName: string;
-    actionLabel: string;
-    oldStatus: string | null;
-    newStatus: string | null;
-    description: string | null;
-    createdAt: string;
-  }[] = isApiTask
-    ? apiHistory.map((h) => ({
-        id: h.id,
-        userName: h.user?.name ?? '—',
-        actionLabel: HISTORY_ACTION_LABELS[h.action] ?? h.action,
-        oldStatus: h.oldStatus,
-        newStatus: h.newStatus,
-        description: h.description,
-        createdAt: formatDateTime(h.createdAt),
-      }))
-    : history
-        .filter((h) => h.taskId === task.id)
-        .map((h) => ({
-          id: h.id,
-          userName: userName(h.userId),
-          actionLabel: HISTORY_ACTION_LABELS[h.action] ?? h.action,
-          oldStatus: h.oldStatus,
-          newStatus: h.newStatus,
-          description: h.description,
-          createdAt: h.createdAt,
-        }));
+  // Riwayat dari API (user bersarang + createdAt ISO).
+  const historyToShow = apiHistory.map((h) => ({
+    id: h.id,
+    userName: h.user?.name ?? '—',
+    actionLabel: HISTORY_ACTION_LABELS[h.action] ?? h.action,
+    oldStatus: h.oldStatus,
+    newStatus: h.newStatus,
+    description: h.description,
+    createdAt: formatDateTime(h.createdAt),
+  }));
 
   const handleUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     e.target.value = '';
     if (files.length === 0) return;
-    // Task mock: perilaku lokal lama (tanpa server).
-    if (!isApiTask) {
-      setAttachmentList((prev) => [
-        ...prev,
-        ...files.map((f, i) => ({
-          id: `att_${Date.now()}_${i}`,
-          taskId: task.id,
-          fileName: f.name,
-          fileType: f.type || 'unknown',
-          fileSize: f.size,
-          uploadedBy: CURRENT_USER_ID,
-        })),
-      ]);
-      return;
-    }
     // Validasi client (cermin server): ukuran + tipe file.
     const tooLarge = files.find((f) => f.size > MAX_FILE_SIZE);
     if (tooLarge) {
@@ -589,12 +495,6 @@ export function TaskDetailPage({
   const submitComment = async (e: FormEvent) => {
     e.preventDefault();
     if (!comment.trim()) return;
-    // Task mock: perilaku lokal lama (disimpan di App).
-    if (!isApiTask) {
-      onAddComment(comment.trim());
-      setComment('');
-      return;
-    }
     if (commentBusy) return;
     setCommentBusy(true);
     setCommentError(null);
@@ -636,8 +536,8 @@ export function TaskDetailPage({
     try {
       await onUpdateStatus(task.id, status);
       setNotice(`Status diubah ke ${STATUS_LABELS[status]}.`);
-      // Riwayat ikut mencatat STATUS_CHANGED (task API saja).
-      if (isApiTask) void fetchHistory(task.id);
+      // Riwayat ikut mencatat STATUS_CHANGED.
+      void fetchHistory(task.id);
     } catch (err) {
       setStatusError(pesanErrorApi(err));
     } finally {
@@ -715,7 +615,7 @@ export function TaskDetailPage({
     <div className={stackClass}>
       <div className={rowClass}>
         <button type="button" className={btnClass} onClick={onBack}>{backLabel}</button>
-        {isApiTask && CAN_DELETE_TASK.includes(role) && (
+        {CAN_DELETE_TASK.includes(role) && (
           <button
             type="button"
             className={btnClass}
@@ -747,7 +647,7 @@ export function TaskDetailPage({
         </div>
         <p>{task.description}</p>
         <p className={mutedClass}>
-          Project: {projectName(task.projectId)} · Divisi: {shownDivisionName} ·
+          Divisi: {shownDivisionName} ·
           Penanggung jawab: {shownAssigneeName} · Deadline: {task.deadline || '—'}
         </p>
         <div className={rowClass}>
@@ -785,7 +685,7 @@ export function TaskDetailPage({
               </span>
             </div>
           ))}
-          {isApiTask && workspaceId && (
+          {workspaceId && (
             <form onSubmit={submitSubtask} className="flex flex-col gap-2 mt-3">
               <label className={fieldClass}>
                 <span className={fieldLabelClass}>Judul Subtugas</span>
@@ -837,13 +737,9 @@ export function TaskDetailPage({
 
         <div className={cardClass}>
           <h3 className={sectionTitleClass}>Lampiran</h3>
-          {isApiTask ? (
-            <p className={sectionLabelClass}>
-              Maksimal 10 MB per file · gambar, PDF, dokumen, spreadsheet, teks, ZIP
-            </p>
-          ) : (
-            <p className={sectionLabelClass}>Disimpan di Supabase Storage (mock)</p>
-          )}
+          <p className={sectionLabelClass}>
+            Maksimal 10 MB per file · gambar, PDF, dokumen, spreadsheet, teks, ZIP
+          </p>
           {attachmentsLoading && <p className={mutedClass}>Memuat lampiran...</p>}
           {attachmentsError && <p role="alert">{attachmentsError}</p>}
           {!attachmentsLoading && attachmentsToShow.length === 0 && (
@@ -862,7 +758,7 @@ export function TaskDetailPage({
                 <span className={mutedClass}>
                   {a.fileSize === null ? '—' : formatFileSize(a.fileSize)}
                 </span>
-                {isApiTask && CAN_DELETE_ATTACHMENT.includes(role) && (
+                {CAN_DELETE_ATTACHMENT.includes(role) && (
                   <button
                     type="button"
                     className={btnClass}
@@ -890,9 +786,7 @@ export function TaskDetailPage({
         </div>
       </div>
 
-      {isApiTask &&
-        CAN_DELEGATE_TASK.includes(role) &&
-        projectKind === 'TEAM' && (
+      {CAN_DELEGATE_TASK.includes(role) && projectKind === 'TEAM' && (
           <div className={cardClass}>
             <h3 className={sectionTitleClass}>Delegasikan Tugas</h3>
           <p className={sectionLabelClass}>
@@ -993,36 +887,32 @@ export function TaskDetailPage({
         <div className={cardClass}>
           <h3 className={sectionTitleClass}>Komentar</h3>
           <p className={sectionLabelClass}>
-            {isApiTask ? apiComments.length : comments.length} komentar
+            {apiComments.length} komentar
           </p>
           {commentsLoading && <p className={mutedClass}>Memuat komentar...</p>}
           {commentsError && <p role="alert">{commentsError}</p>}
-          {isApiTask
-            ? apiComments.map((c) => (
-                <div
-                  key={c.id}
-                  className="border-b-2 border-dashed border-[#e5e5e0] dark:border-[#404040] pb-2 mb-2"
+          {apiComments.map((c) => (
+            <div
+              key={c.id}
+              className="border-b-2 border-dashed border-[#e5e5e0] dark:border-[#404040] pb-2 mb-2"
+            >
+              <p className={mutedClass}>
+                {c.user?.name ?? '—'} · {formatDateTime(c.created_at)}
+              </p>
+              <p>{c.content}</p>
+              {(c.user?.id === currentUserId ||
+                CAN_DELETE_TASK.includes(role)) && (
+                <button
+                  type="button"
+                  className={btnClass}
+                  disabled={deletingCommentId === c.id}
+                  onClick={() => void handleDeleteComment(c.id)}
                 >
-                  <p className={mutedClass}>
-                    {c.user?.name ?? '—'} · {formatDateTime(c.created_at)}
-                  </p>
-                  <p>{c.content}</p>
-                  {(c.user?.id === currentUserId ||
-                    CAN_DELETE_TASK.includes(role)) && (
-                    <button
-                      type="button"
-                      className={btnClass}
-                      disabled={deletingCommentId === c.id}
-                      onClick={() => void handleDeleteComment(c.id)}
-                    >
-                      {deletingCommentId === c.id ? 'Menghapus...' : 'Hapus'}
-                    </button>
-                  )}
-                </div>
-              ))
-            : comments.map((c, i) => (
-                <p key={i} className="border-b-2 border-dashed border-[#e5e5e0] dark:border-[#404040] pb-2">{c}</p>
-              ))}
+                  {deletingCommentId === c.id ? 'Menghapus...' : 'Hapus'}
+                </button>
+              )}
+            </div>
+          ))}
           {commentError && <p role="alert">{commentError}</p>}
           <form onSubmit={submitComment} className="flex flex-col gap-2 mt-3">
             <textarea className={inputClass} value={comment} onChange={(e) => setComment(e.target.value)} rows={3} placeholder="Tulis komentar..." />

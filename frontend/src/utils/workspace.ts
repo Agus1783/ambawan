@@ -11,7 +11,7 @@
 
 import type { RoleName } from '../interfaces/types';
 import type { Workspace } from './api';
-import { ROLE_LABELS } from '../data/mockData';
+import { ROLE_LABELS } from '../data/constants';
 
 const ACTIVE_WORKSPACE_KEY = 'activeWorkspaceId';
 

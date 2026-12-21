@@ -1,44 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from '../src/interfaces/types';
-import { divisionName, formatFileSize, isOverdue, projectName, userName } from '../src/utils/helpers';
-
-describe('userName', () => {
-  it('mengembalikan nama untuk id yang dikenal', () => {
-    expect(userName('usr_02')).toBe('Andi Pratama');
-  });
-
-  it('mengembalikan "Belum ditentukan" untuk id null', () => {
-    expect(userName(null)).toBe('Belum ditentukan');
-  });
-
-  it('mengembalikan id apa adanya untuk id yang tidak dikenal', () => {
-    expect(userName('usr_99')).toBe('usr_99');
-  });
-});
-
-describe('divisionName', () => {
-  it('mengembalikan nama divisi untuk id yang dikenal', () => {
-    expect(divisionName('div_it')).toBe('IT');
-  });
-
-  it('mengembalikan "—" untuk id null', () => {
-    expect(divisionName(null)).toBe('—');
-  });
-
-  it('mengembalikan id apa adanya untuk id yang tidak dikenal', () => {
-    expect(divisionName('div_xx')).toBe('div_xx');
-  });
-});
-
-describe('projectName', () => {
-  it('mengembalikan nama project untuk id yang dikenal', () => {
-    expect(projectName('prj_01')).toBe('Sistem Absensi Mahasiswa');
-  });
-
-  it('mengembalikan id apa adanya untuk id yang tidak dikenal', () => {
-    expect(projectName('prj_99')).toBe('prj_99');
-  });
-});
+import { formatFileSize, isOverdue } from '../src/utils/helpers';
 
 describe('formatFileSize', () => {
   it('menampilkan KB untuk ukuran di bawah 1 MB', () => {
