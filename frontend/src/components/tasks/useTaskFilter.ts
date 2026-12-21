@@ -1,8 +1,10 @@
 /**
  * Filter + paginasi daftar task (Tahap 2 langkah 4: pecahan TasksPage).
  *
- * Logika disaring dari TasksPage tanpa mengubah perilaku: cari berdasarkan
- * judul, filter status/prioritas/divisi, dan paginasi 6 item per halaman.
+ * Filter status/prioritas/divisi dan paginasi 6 item per halaman.
+ * Pencarian kata kunci tidak lagi di sini: sejak Tugas 5 pencarian
+ * dilakukan server-side (parameter `search`, ILIKE judul/deskripsi)
+ * dengan debounce di halaman Detail Project.
  * Mengubah filter apa pun mengembalikan halaman ke 1.
  */
 import { useMemo, useState } from 'react';
@@ -11,7 +13,6 @@ import type { Priority, Task, TaskStatus } from '../../interfaces/types';
 const PAGE_SIZE = 6;
 
 export function useTaskFilter(tasks: Task[]) {
-  const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<TaskStatus | 'ALL'>('ALL');
   const [priorityFilter, setPriorityFilter] = useState<Priority | 'ALL'>('ALL');
   const [divisionFilter, setDivisionFilter] = useState('ALL');
@@ -20,15 +21,14 @@ export function useTaskFilter(tasks: Task[]) {
   const filtered = useMemo(
     () =>
       tasks.filter((t) => {
-        const matchQuery = t.title.toLowerCase().includes(query.toLowerCase());
         const matchStatus = statusFilter === 'ALL' || t.status === statusFilter;
         const matchPriority =
           priorityFilter === 'ALL' || t.priority === priorityFilter;
         const matchDivision =
           divisionFilter === 'ALL' || t.divisionId === divisionFilter;
-        return matchQuery && matchStatus && matchPriority && matchDivision;
+        return matchStatus && matchPriority && matchDivision;
       }),
-    [tasks, query, statusFilter, priorityFilter, divisionFilter],
+    [tasks, statusFilter, priorityFilter, divisionFilter],
   );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -41,8 +41,6 @@ export function useTaskFilter(tasks: Task[]) {
   const resetPage = () => setPage(1);
 
   return {
-    query,
-    setQuery,
     statusFilter,
     setStatusFilter,
     priorityFilter,

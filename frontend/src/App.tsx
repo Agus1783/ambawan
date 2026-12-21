@@ -29,7 +29,6 @@ import type {
   Task,
   TaskStatus,
 } from "./interfaces/types";
-import { tasks as seedTasks } from "./data/mockData";
 
 function App() {
   const [page, setPage] = useState<PageId>(() =>
@@ -51,7 +50,7 @@ function App() {
     }
   }, [theme]);
 
-  // --- Auth (Tahap 2 langkah 1): sesi dari API, bukan mock. ---
+  // --- Auth (Tahap 2 langkah 1): sesi dari API. ---
   const [user, setUser] = useState<PublicUser | null>(null);
   const [authChecking, setAuthChecking] = useState(
     () => api.getAccessToken() !== null,
@@ -191,17 +190,9 @@ function App() {
     handleSelectWorkspace(ws.id);
   };
 
-  const [taskList, setTaskList] = useState<Task[]>(seedTasks);
-  // Daftar task mock masih dipakai TaskDetailPage sebagai fallback
-  // (task yang belum pernah dibuka dari API); halaman lain memuat
-  // task sendiri dari API.
-  // ID task yang sudah terkonfirmasi ada di backend (detail berhasil
-  // diambil dari API): hanya untuk task inilah aksi langkah 5
-  // (status/hapus/delegasi) memanggil API; task mock tetap diubah
-  // lokal seperti sebelumnya.
-  const [apiTaskIds, setApiTaskIds] = useState<ReadonlySet<string>>(
-    new Set(),
-  );
+  // Task yang detailnya sudah dimuat dari API (untuk halaman Detail
+  // Tugas); halaman lain memuat daftar task sendiri dari API.
+  const [taskList, setTaskList] = useState<Task[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   // Project yang sedang dibuka di halaman Detail Project (v1.2 langkah 2).
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
@@ -216,10 +207,6 @@ function App() {
   // project TEAM; null bila jenisnya tidak diketahui.
   const [selectedProjectKind, setSelectedProjectKind] =
     useState<ProjectKind | null>(null);
-  const [comments, setComments] = useState<Record<string, string[]>>({
-    tsk_01: ["Progress sudah 70%, API login hampir selesai."],
-  });
-
   // Navigasi antar halaman; bila tujuannya Detail Project, simpan dulu
   // id project yang dibuka supaya halaman detail tahu project mana
   // yang dimuat (langkah 3). Dipakai Sidebar (satu argumen) dan
@@ -233,8 +220,7 @@ function App() {
 
   // Detail task dari API (Tahap 2 langkah 4): ambil GET /tasks/:id lalu
   // simpan ke taskList supaya TaskDetailPage menampilkan data asli.
-  // Bila gagal (mis. task mock dari halaman lain), tetap pakai task
-  // mock yang sudah ada di taskList.
+  // Selagi dimuat, halaman detail menampilkan pesan memuat.
   // `back` = halaman tujuan tombol kembali; `kind` = jenis project
   // task ini (v1.2 langkah 3, untuk gating delegasi di detail).
   const openTaskDetail = (
@@ -250,7 +236,6 @@ function App() {
       .getTask(id)
       .then((detail) => {
         const mapped = taskFromApiTaskDetail(detail);
-        setApiTaskIds((prev) => new Set(prev).add(id));
         setTaskList((prev) =>
           prev.some((t) => t.id === id)
             ? prev.map((t) => (t.id === id ? mapped : t))
@@ -258,17 +243,15 @@ function App() {
         );
       })
       .catch(() => {
-        // Tetap di halaman detail dengan task mock bila ada.
+        // Detail gagal dimuat; halaman tetap menampilkan pesan memuat
+        // dan pengguna bisa kembali ke daftar tugas.
       });
   };
 
-  // Ubah status (Tahap 2 langkah 5): task API lewat
-  // PUT /tasks/:id/status; task mock diubah lokal seperti sebelumnya.
+  // Ubah status (Tahap 2 langkah 5) lewat PUT /tasks/:id/status.
   // Gagal dari server dilempar supaya halaman detail menampilkannya.
   const updateTaskStatus = async (id: string, status: TaskStatus) => {
-    if (apiTaskIds.has(id)) {
-      await api.updateTaskStatus(id, status);
-    }
+    await api.updateTaskStatus(id, status);
     setTaskList((prev) =>
       prev.map((t) => (t.id === id ? { ...t, status } : t)),
     );
@@ -280,11 +263,6 @@ function App() {
   const deleteTaskApi = async (id: string): Promise<void> => {
     await api.deleteTask(id);
     setTaskList((prev) => prev.filter((t) => t.id !== id));
-    setApiTaskIds((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
     setSelectedTaskId(null);
     setPage(taskDetailBack);
   };
@@ -389,10 +367,8 @@ function App() {
             {page === "taskDetail" && selectedTask && (
               <TaskDetailPage
                 task={selectedTask}
-                tasks={taskList}
                 workspaceId={activeWorkspace?.id ?? null}
                 role={role}
-                isApiTask={apiTaskIds.has(selectedTask.id)}
                 currentUserId={user.id}
                 projectKind={selectedProjectKind}
                 onBack={() => navigate(taskDetailBack)}
@@ -400,13 +376,6 @@ function App() {
                 onUpdateStatus={updateTaskStatus}
                 onDeleteTask={deleteTaskApi}
                 onDelegateTask={delegateTaskApi}
-                comments={comments[selectedTask.id] ?? []}
-                onAddComment={(text) =>
-                  setComments((prev) => ({
-                    ...prev,
-                    [selectedTask.id]: [...(prev[selectedTask.id] ?? []), text],
-                  }))
-                }
               />
             )}
             {page === "taskDetail" && !selectedTask && (

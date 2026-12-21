@@ -3,7 +3,7 @@
 //
 // - Daftar (GET /tasks?workspace_id=...&assignee_id=<user.id>):
 //   server sudah memfilter ke task milik user ini; nama project
-//   dibawa item daftar, jadi tidak lagi dari mockData.
+//   dibawa item daftar, jadi langsung dari API.
 // - Tombol aksi status memanggil PUT /tasks/:id/status langsung
 //   (semua role boleh mengubah status, sesuai seed backend).
 import { useEffect, useState } from 'react';

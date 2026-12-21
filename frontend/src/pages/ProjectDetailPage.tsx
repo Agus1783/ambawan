@@ -2,8 +2,10 @@
 // Tim Proyek.
 //
 // - Tab Tugas: daftar task project ini (GET /tasks?project_id=...),
-//   filter + paginasi + form buat task yang sama dengan TasksPage,
-//   tapi tanpa dropdown Project (project sudah tetap dari konteks).
+//   pencarian kata kunci server-side dengan debounce 300 ms
+//   (parameter `search`, ILIKE judul/deskripsi — Tugas 5), filter
+//   status/prioritas/divisi + paginasi, dan form buat task tanpa
+//   dropdown Project (project sudah tetap dari konteks).
 // - Tab Tim Proyek (langkah 4): hanya untuk project TEAM
 //   (kind === 'TEAM'). Isinya anggota proyek
 //   (GET /projects/:id/members), divisi (DivisionSection dipakai
@@ -12,7 +14,7 @@
 //   undangan workspace). Data tim dimuat saat tab pertama dibuka.
 // - Klik baris membuka Detail Tugas; tombol kembali di sana mengarah
 //   balik ke halaman ini (taskDetailBack 'projectDetail' di App).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProjectKind, RoleName, Task } from '../interfaces/types';
 import api, {
   pesanErrorApi,
@@ -35,6 +37,7 @@ import { TaskFilters } from '../components/tasks/TaskFilters';
 import { TaskTable } from '../components/tasks/TaskTable';
 import { TaskPagination } from '../components/tasks/TaskPagination';
 import { useTaskFilter } from '../components/tasks/useTaskFilter';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { DivisionSection } from '../components/organization/DivisionSection';
 import { InvitationSection } from '../components/organization/InvitationSection';
 import { ProjectMemberSection } from '../components/organization/ProjectMemberSection';
@@ -98,14 +101,26 @@ export function ProjectDetailPage({
 
   const filter = useTaskFilter(tasks);
 
+  // Pencarian tugas server-side (Tugas 5): input langsung tampil,
+  // nilai yang dikirim ke API tertunda 300 ms setelah berhenti
+  // mengetik (debounce) supaya tidak memanggil API tiap ketikan.
+  const [searchInput, setSearchInput] = useState('');
+  const debouncedSearch = useDebouncedValue(searchInput.trim(), 300);
+  // Kata kunci yang hasil pencariannya sudah dimuat; indikator
+  // "mencari" diturunkan dari selisihnya dengan debouncedSearch
+  // (pola loadedFor di atas, tanpa setState sinkron di effect).
+  const [searchedFor, setSearchedFor] = useState('');
+  const searching = debouncedSearch !== searchedFor;
+
   const fetchProjectData = (
     workspaceId: string,
     pid: string,
     isCancelled?: () => boolean,
+    search?: string,
   ) => {
     return Promise.all([
       api.getProject(pid),
-      api.listTasks(workspaceId, { projectId: pid }),
+      api.listTasks(workspaceId, { projectId: pid, search: search || undefined }),
       api.listDivisions(workspaceId),
       api.listWorkspaceMembers(workspaceId),
     ])
@@ -140,6 +155,42 @@ export function ProjectDetailPage({
       cancelled = true;
     };
   }, [activeWorkspace, projectId]);
+
+  // Muat ulang daftar tugas saja saat kata kunci pencarian berubah
+  // (setelah debounce). Render pertama dilewati karena data awal
+  // sudah dimuat effect di atas; filter status/prioritas/divisi
+  // tetap diterapkan di klien atas hasil pencarian server.
+  const searchMounted = useRef(false);
+  useEffect(() => {
+    if (!searchMounted.current) {
+      searchMounted.current = true;
+      return;
+    }
+    if (!activeWorkspace || !projectId) {
+      return;
+    }
+    let cancelled = false;
+    api
+      .listTasks(activeWorkspace.id, {
+        projectId,
+        search: debouncedSearch || undefined,
+      })
+      .then((apiTasks) => {
+        if (cancelled) return;
+        setTasks(apiTasks.map(taskFromApiTask));
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(pesanErrorApi(err));
+      })
+      .finally(() => {
+        if (!cancelled) setSearchedFor(debouncedSearch);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, activeWorkspace, projectId]);
 
   const fetchTeamData = (
     workspaceId: string,
@@ -215,7 +266,7 @@ export function ProjectDetailPage({
     setFormError(null);
     try {
       await api.createTask(input);
-      await fetchProjectData(activeWorkspace.id, project.id);
+      await fetchProjectData(activeWorkspace.id, project.id, undefined, debouncedSearch);
       setShowForm(false);
       filter.setPage(1);
       setNotice('Task dibuat.');
@@ -369,13 +420,13 @@ export function ProjectDetailPage({
           {!loading && !error && (
             <>
               <TaskFilters
-                query={filter.query}
+                query={searchInput}
                 statusFilter={filter.statusFilter}
                 priorityFilter={filter.priorityFilter}
                 divisionFilter={filter.divisionFilter}
                 divisions={divisions}
                 onQueryChange={(value) => {
-                  filter.setQuery(value);
+                  setSearchInput(value);
                   filter.resetPage();
                 }}
                 onStatusChange={(value) => {
@@ -391,6 +442,10 @@ export function ProjectDetailPage({
                   filter.resetPage();
                 }}
               />
+
+              {searching && (
+                <p className={mutedClass}>Mencari tugas...</p>
+              )}
 
               <TaskTable
                 tasks={filter.pageItems}

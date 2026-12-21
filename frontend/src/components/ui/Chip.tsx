@@ -1,7 +1,7 @@
 // Chip status neo-brutalist (dipakai di tabel task, detail, organisasi).
 import type { ReactNode } from 'react';
 import type { TaskStatus } from '../../interfaces/types';
-import { STATUS_CHIP, STATUS_LABELS } from '../../data/mockData';
+import { STATUS_CHIP, STATUS_LABELS } from '../../data/constants';
 
 export function Chip({ className = '', children }: { className?: string; children: ReactNode }) {
   // Tanpa className (mis. status BACKLOG/CANCELLED yang STATUS_CHIP-nya

@@ -2,12 +2,12 @@
 // Tampilan dan perilaku sama seperti sebelum dipecah.
 //
 // Pilihan divisi dari API (Tahap 2 langkah 6): TasksPage memuatnya
-// untuk workspace aktif — sebelumnya dari mockData, sehingga
-// filternya tidak pernah cocok dengan id divisi task dari API.
+// untuk workspace aktif, sehingga filternya cocok dengan id
+// divisi task dari API.
 import type { ChangeEvent } from 'react';
 import type { Priority, TaskStatus } from '../../interfaces/types';
 import type { Division } from '../../utils/api';
-import { STATUS_LABELS } from '../../data/mockData';
+import { STATUS_LABELS } from '../../data/constants';
 import {
   cardClass,
   fieldClass,
@@ -46,7 +46,7 @@ export function TaskFilters({
             className={inputClass}
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Cari judul task..."
+            placeholder="Cari judul atau deskripsi task..."
           />
         </label>
         <label className={fieldClass}>

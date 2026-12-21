@@ -632,6 +632,25 @@ describe('api tugas (langkah 4)', () => {
     );
   });
   
+  it('listTasks dengan parameter search untuk pencarian server-side', async () => {
+    const fetchMock = mockFetch(200, {
+      success: true,
+      message: 'Data task berhasil diambil',
+      data: [apiTask],
+    });
+
+    const result = await api.listTasks('ws_01', {
+      projectId: 'prj_01',
+      search: 'login',
+    });
+
+    expect(result).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/tasks?workspace_id=ws_01&limit=100&project_id=prj_01&search=login',
+      expect.anything(),
+    );
+  });
+
   it('createTask POST /tasks mengembalikan task ringkas (201)', async () => {
     const fetchMock = mockFetch(201, {
       success: true,
