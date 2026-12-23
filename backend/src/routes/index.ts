@@ -17,7 +17,7 @@ const router: Router = Router();
 
 // Health check: GET /api/v1/health
 router.get('/health', (_req: Request, res: Response): void => {
-  successResponse(res, 'OK');
+  successResponse(res, 'OK', { service: 'ambado-backend', version: '1.0.2' });
 });
 
 router.use('/auth', authRoutes);
