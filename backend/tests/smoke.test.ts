@@ -161,8 +161,9 @@ describe('smoke test HTTP', () => {
     // successResponse(res, 'OK', {...}): 'OK' adalah message,
     // data memuat nama layanan dan versi untuk bukti deployment.
     assert.equal(body.message, 'OK');
-    assert.equal(body.data.service, 'ambado-backend');
-    assert.equal(body.data.version, '1.0.2');
+    const data = body.data as { service: string; version: string };
+    assert.equal(data.service, 'ambado-backend');
+    assert.equal(data.version, '1.0.2');
   });
 
   it('route tak dikenal -> 404 NOT_FOUND (envelope spec v2 §4.2)', async () => {
