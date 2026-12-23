@@ -158,9 +158,11 @@ describe('smoke test HTTP', () => {
     const { status, body } = await req('/api/v1/health');
     assert.equal(status, 200);
     assert.equal(body.success, true);
-    // successResponse(res, 'OK'): 'OK' adalah message, data null.
+    // successResponse(res, 'OK', {...}): 'OK' adalah message,
+    // data memuat nama layanan dan versi untuk bukti deployment.
     assert.equal(body.message, 'OK');
-    assert.equal(body.data, null);
+    assert.equal(body.data.service, 'ambado-backend');
+    assert.equal(body.data.version, '1.0.2');
   });
 
   it('route tak dikenal -> 404 NOT_FOUND (envelope spec v2 §4.2)', async () => {
